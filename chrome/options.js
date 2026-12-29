@@ -189,6 +189,17 @@ $('remove').onclick = async () => {
   setGlobalStatus('Custom file removed. Back to the slime mascot!', 'ok');
 };
 
+// --- BLOCK WEBSITES UNLOCK PHRASE ---
+function syncBlockPhraseCount() {
+  $('blockPhraseCount').textContent = `${$('blockPhrase').value.length} / 200`;
+}
+$('blockPhrase').addEventListener('input', () => { syncBlockPhraseCount(); markDirty(); });
+$('resetBlockPhrase').onclick = () => {
+  $('blockPhrase').value = DEFAULT_BLOCK_PHRASE;
+  syncBlockPhraseCount();
+  markDirty();
+};
+
 // --- YOUTUBE LOCK ---
 const lockOptInputs = () => [...document.querySelectorAll('[data-lock-opt]')];
 
@@ -415,7 +426,7 @@ $('resetPlaylist').onclick = () => {
 // Mark dirty on remaining setting controls
 const dirtyIds = [
   'pomoFocusMin', 'pomoShortMin', 'pomoLongMin', 'pomoRounds',
-  'pomoAutoBreak', 'pomoAutoFocus', 'pomoNotify',
+  'pomoAutoBreak', 'pomoAutoFocus', 'pomoNotify', 'pomoLinkShields',
   'tabsShowBadge', 'tabsBadgeSource',
   'persistReload',
   'wheelShift', 'speedRemember', 'speedAllSites',
@@ -473,6 +484,7 @@ async function saveAllSettings() {
   featureInputs().forEach(input => { features[input.dataset.feature] = input.checked; });
 
   const phrase = cleanPhrase($('phrase').value);
+  const blockPhrase = cleanPhrase($('blockPhrase').value, DEFAULT_BLOCK_PHRASE);
   const speed = {
     ...speedState,
     enabled: features.speed,
@@ -494,7 +506,8 @@ async function saveAllSettings() {
     roundsBeforeLong,
     autoStartBreak: $('pomoAutoBreak').checked,
     autoStartFocus: $('pomoAutoFocus').checked,
-    notify: $('pomoNotify').checked
+    notify: $('pomoNotify').checked,
+    linkShields: $('pomoLinkShields').checked
   };
 
   const tabs = {
@@ -525,6 +538,7 @@ async function saveAllSettings() {
       pomoCfg,
       tabs,
       phrase,
+      blockPhrase,
       pos: $('pos').value,
       persistReload: $('persistReload').checked,
       lockOptions,
@@ -536,6 +550,8 @@ async function saveAllSettings() {
     speedState = speed;
     $('phrase').value = phrase;
     syncPhraseCount();
+    $('blockPhrase').value = blockPhrase;
+    syncBlockPhraseCount();
     await refreshMediaCard();
     chrome.runtime.sendMessage({ type: 'badge-sync' }).catch(() => {});
   } catch {
@@ -569,6 +585,7 @@ window.addEventListener('keydown', e => {
       pomoCfg: POMO_DEFAULTS,
       tabs: TABS_DEFAULTS,
       phrase: DEFAULT,
+      blockPhrase: DEFAULT_BLOCK_PHRASE,
       pos: 'bottom-middle',
       persistReload: true,
       lockOptions: LOCK_DEFAULTS,
@@ -592,6 +609,7 @@ window.addEventListener('keydown', e => {
   $('pomoAutoBreak').checked = !!pCfg.autoStartBreak;
   $('pomoAutoFocus').checked = !!pCfg.autoStartFocus;
   $('pomoNotify').checked = pCfg.notify !== false;
+  $('pomoLinkShields').checked = !!pCfg.linkShields;
 
   const tCfg = { ...TABS_DEFAULTS, ...(syncData.tabs || {}) };
   $('tabsShowBadge').checked = tCfg.showBadge !== false;
@@ -602,6 +620,8 @@ window.addEventListener('keydown', e => {
   syncActionUI();
 
   $('phrase').value = syncData.phrase;
+  $('blockPhrase').value = syncData.blockPhrase;
+  syncBlockPhraseCount();
   $('pos').value = syncData.pos;
   $('persistReload').checked = syncData.persistReload !== false;
   loadLockOptionsUI(syncData.lockOptions);

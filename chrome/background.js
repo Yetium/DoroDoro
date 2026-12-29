@@ -10,12 +10,14 @@ const sync = () => (queue = queue.then(apply).catch(console.error));
 
 async function apply() {
   const now = Date.now();
-  const { blocks: raw = [], stats = DEFAULT_STATS } = await chrome.storage.local.get(['blocks', 'stats']);
-  const { features: rawFeat = FEATURES_DEFAULT } = await chrome.storage.sync.get({ features: FEATURES_DEFAULT });
+  const { blocks: raw = [], stats = DEFAULT_STATS, sites: rawSites = '', pomoState } =
+    await chrome.storage.local.get(['blocks', 'stats', 'sites', 'pomoState']);
+  const { features: rawFeat = FEATURES_DEFAULT, pomoCfg: rawPomoCfg = POMO_DEFAULTS } =
+    await chrome.storage.sync.get({ features: FEATURES_DEFAULT, pomoCfg: POMO_DEFAULTS });
   const shieldsOn = { ...FEATURES_DEFAULT, ...rawFeat }.shields !== false;
   const all = Array.isArray(raw) ? raw : [];
-  const active = all.filter(b => b && b.until > now && Array.isArray(b.sites) && b.sites.length);
-  const expired = all.filter(b => b && b.until <= now && Array.isArray(b.sites) && b.sites.length);
+  const active = all.filter(b => isBlockActive(b, now));
+  const expired = all.filter(b => b && !b.indefinite && b.until <= now && Array.isArray(b.sites) && b.sites.length);
 
   if (active.length !== all.length) {
     const completedMs = expired.reduce((sum, b) => {
@@ -33,7 +35,10 @@ async function apply() {
     });
   }
 
-  const sites = shieldsOn ? [...new Set(active.flatMap(b => b.sites.map(s => String(s).toLowerCase())))] : [];
+  const manualSites = shieldsOn ? active.flatMap(b => b.sites.map(s => String(s).toLowerCase())) : [];
+  const pomoActive = isPomoBlocking(rawFeat, rawPomoCfg, pomoState, now);
+  const pomoSites = pomoActive ? parseSitesList(rawSites) : [];
+  const sites = [...new Set([...manualSites, ...pomoSites])];
   const old = await chrome.declarativeNetRequest.getDynamicRules();
   await chrome.declarativeNetRequest.updateDynamicRules({
     removeRuleIds: old.map(r => r.id),
@@ -60,13 +65,16 @@ async function apply() {
     if (a.name.startsWith(BLOCK_PREFIX)) await chrome.alarms.clear(a.name);
   }
   for (const b of active) {
-    chrome.alarms.create(BLOCK_PREFIX + b.id, { when: Math.max(now + 1000, b.until) });
+    if (!b.indefinite) {
+      chrome.alarms.create(BLOCK_PREFIX + b.id, { when: Math.max(now + 1000, b.until) });
+    }
   }
 
-  if (shieldsOn) {
+  if (sites.length) {
     const tabs = await chrome.tabs.query({});
     for (const t of tabs) {
-      if (t.id != null && t.url && isBlocked(t.url, active)) {
+      if (t.id == null || !t.url) continue;
+      if ((shieldsOn && isBlocked(t.url, active)) || isHostInList(t.url, pomoSites)) {
         chrome.tabs.update(t.id, { url: blockedPage(t.url) }).catch(() => {});
       }
     }
@@ -75,10 +83,20 @@ async function apply() {
 
 async function checkTab(tabId, url) {
   if (!url || !/^https?:/.test(url)) return;
-  const { features: rawFeat = FEATURES_DEFAULT } = await chrome.storage.sync.get({ features: FEATURES_DEFAULT });
-  if ({ ...FEATURES_DEFAULT, ...rawFeat }.shields === false) return;
-  const blocks = await activeBlocks();
-  if (isBlocked(url, blocks)) {
+  const [{ features: rawFeat = FEATURES_DEFAULT, pomoCfg: rawPomoCfg = POMO_DEFAULTS }, { sites: rawSites = '', pomoState }] =
+    await Promise.all([
+      chrome.storage.sync.get({ features: FEATURES_DEFAULT, pomoCfg: POMO_DEFAULTS }),
+      chrome.storage.local.get(['sites', 'pomoState'])
+    ]);
+  const shieldsOn = { ...FEATURES_DEFAULT, ...rawFeat }.shields !== false;
+  if (shieldsOn) {
+    const blocks = await activeBlocks();
+    if (isBlocked(url, blocks)) {
+      chrome.tabs.update(tabId, { url: blockedPage(url) }).catch(() => {});
+      return;
+    }
+  }
+  if (isPomoBlocking(rawFeat, rawPomoCfg, pomoState) && isHostInList(url, parseSitesList(rawSites))) {
     chrome.tabs.update(tabId, { url: blockedPage(url) }).catch(() => {});
   }
 }
@@ -204,6 +222,7 @@ async function finishPomodoro() {
   }
 
   await syncPomoAlarms();
+  sync();
 }
 
 chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
@@ -243,7 +262,7 @@ if (chrome.tabGroups) {
 }
 
 chrome.storage.onChanged.addListener((c, area) => {
-  if (area === 'local' && c.blocks) sync();
+  if (area === 'local' && (c.blocks || c.pomoState || c.sites)) sync();
   if (area === 'local' && c.pomoState) syncPomoAlarms();
   if (area === 'sync' && (c.features || c.tabs || c.pomoCfg)) {
     sync();

@@ -255,23 +255,34 @@
       </label>
 
       <div class="duration-row">
-        <div class="chips" role="group" aria-label="Duration presets">
-          <button type="button" class="chip" data-hours="0.25">15m</button>
-          <button type="button" class="chip" data-hours="0.5">30m</button>
-          <button type="button" class="chip" data-hours="1">1h</button>
-          <button type="button" class="chip" data-hours="2">2h</button>
-          <button type="button" class="chip" data-hours="4">4h</button>
+        <div class="chips" role="group" aria-label="Shield mode">
+          <button type="button" class="chip active" data-shield-mode="timed">Timed</button>
+          <button type="button" class="chip" data-shield-mode="always">No timer (Switch)</button>
         </div>
-        <label style="margin:0; display:flex; align-items:center; gap:6px;">
-          <span class="lbl" style="margin:0">Hours</span>
-          <input id="hours" type="number" min="0.1" max="24" step="0.1" value="1">
+      </div>
+
+      <div id="timedControls">
+        <div class="duration-row">
+          <div class="chips" role="group" aria-label="Duration presets">
+            <button type="button" class="chip" data-hours="0.25">15m</button>
+            <button type="button" class="chip" data-hours="0.5">30m</button>
+            <button type="button" class="chip" data-hours="1">1h</button>
+            <button type="button" class="chip" data-hours="2">2h</button>
+            <button type="button" class="chip" data-hours="4">4h</button>
+          </div>
+          <label style="margin:0; display:flex; align-items:center; gap:6px;">
+            <span class="lbl" style="margin:0">Hours</span>
+            <input id="hours" type="number" min="0.1" max="24" step="0.1" value="1">
+          </label>
+        </div>
+
+        <label class="check">
+          <input id="canStop" type="checkbox">
+          <span>Let me stop early by typing my Block Websites unlock sentence</span>
         </label>
       </div>
 
-      <label class="check">
-        <input id="canStop" type="checkbox">
-        <span>Let me stop early by typing my unlock sentence</span>
-      </label>
+      <p id="alwaysHint" class="note" hidden>Stays blocked with an ON/OFF switch until you turn it off by typing your Block Websites unlock sentence.</p>
 
       <div class="btn-row">
         <button id="start" type="button">Start Shield</button>
@@ -280,6 +291,18 @@
 
       <div class="active-wrap">
         <div id="active"></div>
+      </div>
+
+      <div style="margin-top:18px; padding-top:14px; border-top:2px dashed rgba(170, 163, 199, 0.22);">
+        <label style="margin-top:0">
+          <span class="lbl">Block Websites unlock word or sentence</span>
+          <input id="blockPhrase" type="text" maxlength="200">
+        </label>
+        <div class="phrase-meta">
+          <span id="blockPhraseCount" class="mono">0 / 200</span>
+          <button id="resetBlockPhrase" class="btn-secondary btn-sm" type="button">Reset default</button>
+        </div>
+        <p class="note" style="margin-top:4px">Separate from your YouTube Video Lock sentence.</p>
       </div>
     </div>
   </section>
@@ -337,6 +360,11 @@
         <input id="pomoNotify" type="checkbox">
         <span>Show desktop notification when a session completes</span>
       </label>
+      <label class="check">
+        <input id="pomoLinkShields" type="checkbox">
+        <span>Block my Shields site list during active Focus sprints</span>
+      </label>
+      <p id="pomoLinkHint" class="note" style="margin-top:4px">Automatically unblocks on breaks, pause, or reset. Uses the sites listed in <strong>Shields</strong>.</p>
     </div>
   </section>
 
@@ -420,13 +448,14 @@
       </div>
 
       <label>
-        <span class="lbl">Unlock word or sentence</span>
+        <span class="lbl">YouTube Lock unlock word or sentence</span>
         <input id="phrase" type="text" maxlength="200">
       </label>
       <div class="phrase-meta">
         <span id="phraseCount" class="mono">0 / 200</span>
         <button id="resetPhrase" class="btn-secondary btn-sm" type="button">Reset default</button>
       </div>
+      <p class="note" style="margin-top:4px">Used only for YouTube Video Lock (separate from Block Websites).</p>
 
       <label class="check">
         <input id="persistReload" type="checkbox">

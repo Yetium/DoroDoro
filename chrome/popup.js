@@ -60,6 +60,32 @@ document.querySelectorAll('[data-pop-tab]').forEach(btn => {
 let pomoCfg = { ...POMO_DEFAULTS };
 let pomoState = { ...POMO_STATE_DEFAULT };
 let pomoTimerId = null;
+let popSitesCount = 0;
+
+function syncPomoLinkUI() {
+  const on = !!pomoCfg.linkShields;
+  const input = $('pomoLinkShields');
+  const label = $('pomoLinkState');
+  const sub = $('pomoLinkSub');
+  if (input) input.checked = on;
+  if (label) {
+    label.textContent = on ? 'ON' : 'OFF';
+    label.style.color = on ? 'var(--mint)' : 'var(--pink)';
+  }
+  if (sub) {
+    const noun = popSitesCount === 1 ? 'site' : 'sites';
+    if (!on) sub.textContent = `Uses Shields list (${popSitesCount} ${noun})`;
+    else if (!popSitesCount) sub.textContent = 'Add sites in Shields tab';
+    else if (pomoState.running && pomoState.mode === 'focus') sub.textContent = `Blocking ${popSitesCount} ${noun}`;
+    else sub.textContent = `Ready (${popSitesCount} ${noun})`;
+  }
+}
+
+$('pomoLinkShields').addEventListener('change', async () => {
+  pomoCfg = { ...pomoCfg, linkShields: $('pomoLinkShields').checked };
+  syncPomoLinkUI();
+  await chrome.storage.sync.set({ pomoCfg });
+});
 
 function getPomoRemainingMs() {
   if (pomoState.running && pomoState.endsAt) {
@@ -103,6 +129,7 @@ function renderPomo() {
     dots.push(d);
   }
   $('pomoRounds').replaceChildren(...dots);
+  syncPomoLinkUI();
 
   clearInterval(pomoTimerId);
   if (pomoState.running) {
@@ -315,12 +342,14 @@ Promise.all([
   }),
   chrome.storage.local.get({
     pomoState: POMO_STATE_DEFAULT,
-    stats: DEFAULT_STATS
+    stats: DEFAULT_STATS,
+    sites: ''
   })
 ]).then(([syncData, localData]) => {
   popFeatures = { ...FEATURES_DEFAULT, ...(syncData.features || {}) };
   pomoCfg = { ...POMO_DEFAULTS, ...(syncData.pomoCfg || {}) };
   pomoState = { ...POMO_STATE_DEFAULT, ...(localData.pomoState || {}) };
+  popSitesCount = parseSitesList(localData.sites).length;
   popSpeedCfg = { ...SPEED_DEFAULTS, ...(syncData.speed || {}) };
   popQuality = syncData.quality || QUALITY_DEFAULT;
 
@@ -356,6 +385,10 @@ chrome.storage.onChanged.addListener((c, area) => {
     if (c.pomoState) {
       pomoState = { ...POMO_STATE_DEFAULT, ...(c.pomoState.newValue || {}) };
       renderPomo();
+    }
+    if (c.sites) {
+      popSitesCount = parseSitesList(c.sites.newValue).length;
+      syncPomoLinkUI();
     }
     if (c.stats && $('statPomos')) {
       $('statPomos').textContent = String((c.stats.newValue || DEFAULT_STATS).pomodorosDone || 0);

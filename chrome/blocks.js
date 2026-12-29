@@ -41,6 +41,89 @@ function renderBlockCount(count) {
 }
 
 let openStopId = null;
+let shieldMode = 'timed';
+
+function syncShieldModeUI() {
+  const isAlways = shieldMode === 'always';
+  document.querySelectorAll('.chip[data-shield-mode]').forEach(chip => {
+    chip.classList.toggle('active', chip.dataset.shieldMode === shieldMode);
+  });
+  const timed = $('timedControls');
+  if (timed) timed.hidden = isAlways;
+  const hint = $('alwaysHint');
+  if (hint) hint.hidden = !isAlways;
+  resetStart();
+}
+
+function openStopDrawer(card, b, triggerWrap) {
+  if (openStopId === b.id) return;
+  openStopId = b.id;
+
+  const drawer = makeEl('div', 'stop-drawer');
+  const hint = makeEl('p', '', b.indefinite
+    ? 'Type your Block Websites unlock sentence to turn this shield off:'
+    : 'Type the unlock sentence to drop this shield:');
+  hint.style.fontSize = '12px';
+  hint.style.color = 'var(--muted)';
+
+  const guide = makeEl('div', 'phrase-guide');
+  renderPhraseGuide(guide, '', b.phrase);
+
+  const meter = makeEl('div', 'px-bar gold');
+  const meterFill = makeEl('div', 'px-bar-fill');
+  meterFill.style.width = '0%';
+  meter.append(meterFill);
+
+  const meta = makeEl('div', 'stop-meta');
+  const status = makeEl('span', '', 'UNLOCK PROGRESS');
+  const counter = makeEl('span', '', `0 / ${norm(b.phrase).length}`);
+  meta.append(status, counter);
+
+  const input = document.createElement('input');
+  input.type = 'text';
+  input.placeholder = 'Start typing...';
+  input.autocomplete = 'off';
+  input.spellcheck = false;
+  input.setAttribute('aria-label', 'Type: ' + b.phrase);
+  input.onpaste = input.ondrop = e => e.preventDefault();
+
+  const cancelBtn = makeEl('button', 'btn-secondary btn-sm', b.indefinite ? 'Keep ON' : 'Keep shield');
+  cancelBtn.type = 'button';
+  cancelBtn.style.marginTop = '8px';
+  cancelBtn.onclick = () => {
+    openStopId = null;
+    renderBlocks();
+  };
+
+  input.onkeydown = e => {
+    if (e.key === 'Escape') {
+      openStopId = null;
+      renderBlocks();
+    }
+  };
+
+  input.oninput = async () => {
+    const p = renderPhraseGuide(guide, input.value, b.phrase);
+    const pctTyped = p.total ? Math.round((p.matched / p.total) * 100) : 0;
+    meterFill.style.width = `${pctTyped}%`;
+    meter.classList.toggle('strict', p.hasError);
+    meter.classList.toggle('gold', !p.hasError);
+    counter.textContent = `${p.matched} / ${p.total}`;
+    status.textContent = p.hasError ? 'CHECK HIGHLIGHTED LETTER' : 'UNLOCK PROGRESS';
+    if (!p.exact) return;
+
+    const latest = await activeBlocks();
+    await chrome.storage.local.set({ blocks: latest.filter(x => x.id !== b.id) });
+    openStopId = null;
+    setNote('blockNote', b.indefinite ? 'Shield turned off.' : 'Shield dropped.', 'ok');
+    renderBlocks();
+  };
+
+  drawer.append(hint, guide, meter, meta, input, cancelBtn);
+  if (triggerWrap) triggerWrap.replaceWith(drawer);
+  else card.append(drawer);
+  input.focus();
+}
 
 async function renderBlocks() {
   const blocks = await activeBlocks();
@@ -63,18 +146,42 @@ async function renderBlocks() {
 
   const now = Date.now();
   const cards = blocks.map(b => {
-    const card = makeEl('div', `block${b.canStop ? '' : ' is-strict'}`);
+    const isAlways = b.indefinite === true;
+    const card = makeEl('div', `block${isAlways || b.canStop ? '' : ' is-strict'}`);
     card.dataset.id = b.id;
 
     const top = makeEl('div', 'block-top');
+    const tags = makeEl('div', 'site-tags');
+    b.sites.forEach(s => tags.append(makeEl('span', 'site-tag', s)));
+
+    if (isAlways) {
+      const badge = makeEl('span', 'badge badge-mint', 'ALWAYS ON');
+      const swLabel = makeEl('label', 'feature-toggle');
+      swLabel.title = 'Click to turn off (requires unlock sentence)';
+      const sw = document.createElement('input');
+      sw.type = 'checkbox';
+      sw.checked = true;
+      sw.setAttribute('role', 'switch');
+      sw.setAttribute('aria-checked', 'true');
+      sw.setAttribute('aria-label', 'Turn off shield for ' + b.sites.join(', '));
+      const state = makeEl('span', 'ft-state', 'ON');
+      state.style.color = 'var(--mint)';
+      sw.addEventListener('click', e => {
+        e.preventDefault();
+        sw.checked = true;
+        openStopDrawer(card, b, null);
+      });
+      swLabel.append(sw, state);
+      top.append(badge, swLabel);
+      card.append(top, tags);
+      return card;
+    }
+
     const badge = makeEl('span', `badge ${b.canStop ? 'badge-open' : 'badge-strict'}`, b.canStop ? 'STOPPABLE' : 'SHIELDED');
     const time = makeEl('span', 'block-time', formatLeft(b.until - now));
     time.dataset.timeFor = b.id;
     time.dataset.started = String(Number.isFinite(b.startedAt) ? b.startedAt : b.until - 3600000);
     top.append(badge, time);
-
-    const tags = makeEl('div', 'site-tags');
-    b.sites.forEach(s => tags.append(makeEl('span', 'site-tag', s)));
 
     const bar = makeEl('div', `px-bar${b.canStop ? '' : ' strict'}`);
     const fill = makeEl('div', 'px-bar-fill');
@@ -91,72 +198,7 @@ async function renderBlocks() {
       actions.style.marginTop = '10px';
       const stopBtn = makeEl('button', 'btn-secondary btn-sm', 'Stop shield');
       stopBtn.type = 'button';
-
-      stopBtn.onclick = () => {
-        openStopId = b.id;
-        const drawer = makeEl('div', 'stop-drawer');
-        const hint = makeEl('p', '', 'Type the unlock sentence to drop this shield:');
-        hint.style.fontSize = '12px';
-        hint.style.color = 'var(--muted)';
-
-        const guide = makeEl('div', 'phrase-guide');
-        renderPhraseGuide(guide, '', b.phrase);
-
-        const meter = makeEl('div', 'px-bar gold');
-        const meterFill = makeEl('div', 'px-bar-fill');
-        meterFill.style.width = '0%';
-        meter.append(meterFill);
-
-        const meta = makeEl('div', 'stop-meta');
-        const status = makeEl('span', '', 'UNLOCK PROGRESS');
-        const counter = makeEl('span', '', `0 / ${norm(b.phrase).length}`);
-        meta.append(status, counter);
-
-        const input = document.createElement('input');
-        input.type = 'text';
-        input.placeholder = 'Start typing...';
-        input.autocomplete = 'off';
-        input.spellcheck = false;
-        input.setAttribute('aria-label', 'Type: ' + b.phrase);
-        input.onpaste = input.ondrop = e => e.preventDefault();
-
-        const cancelBtn = makeEl('button', 'btn-secondary btn-sm', 'Keep shield');
-        cancelBtn.type = 'button';
-        cancelBtn.style.marginTop = '8px';
-        cancelBtn.onclick = () => {
-          openStopId = null;
-          renderBlocks();
-        };
-
-        input.onkeydown = e => {
-          if (e.key === 'Escape') {
-            openStopId = null;
-            renderBlocks();
-          }
-        };
-
-        input.oninput = async () => {
-          const p = renderPhraseGuide(guide, input.value, b.phrase);
-          const pctTyped = p.total ? Math.round((p.matched / p.total) * 100) : 0;
-          meterFill.style.width = `${pctTyped}%`;
-          meter.classList.toggle('strict', p.hasError);
-          meter.classList.toggle('gold', !p.hasError);
-          counter.textContent = `${p.matched} / ${p.total}`;
-          status.textContent = p.hasError ? 'CHECK HIGHLIGHTED LETTER' : 'UNLOCK PROGRESS';
-          if (!p.exact) return;
-
-          const latest = await activeBlocks();
-          await chrome.storage.local.set({ blocks: latest.filter(x => x.id !== b.id) });
-          openStopId = null;
-          setNote('blockNote', 'Shield dropped.', 'ok');
-          renderBlocks();
-        };
-
-        drawer.append(hint, guide, meter, meta, input, cancelBtn);
-        actions.replaceWith(drawer);
-        input.focus();
-      };
-
+      stopBtn.onclick = () => openStopDrawer(card, b, actions);
       actions.append(stopBtn);
       card.append(actions);
     }
@@ -171,6 +213,7 @@ function updateTimersOnly(blocks) {
   const now = Date.now();
   let expired = false;
   for (const b of blocks) {
+    if (b.indefinite === true) continue;
     const timeEl = document.querySelector(`.block-time[data-time-for="${b.id}"]`);
     const fillEl = document.querySelector(`.px-bar-fill[data-bar-for="${b.id}"]`);
     if (b.until <= now) {
@@ -212,6 +255,14 @@ function syncChips() {
   });
 }
 
+document.querySelectorAll('.chip[data-shield-mode]').forEach(chip => {
+  chip.onclick = () => {
+    shieldMode = chip.dataset.shieldMode === 'always' ? 'always' : 'timed';
+    chrome.storage.local.set({ shieldMode });
+    syncShieldModeUI();
+  };
+});
+
 document.querySelectorAll('.chip[data-hours]').forEach(chip => {
   chip.onclick = () => {
     $('hours').value = chip.dataset.hours;
@@ -225,7 +276,7 @@ function resetStart() {
   if (!btn) return;
   delete btn.dataset.sure;
   btn.classList.remove('confirming');
-  btn.textContent = 'Start Shield';
+  btn.textContent = shieldMode === 'always' ? 'Turn Shield On' : 'Start Shield';
 }
 
 function checkSiteWarnings() {
@@ -250,13 +301,37 @@ $('start').onclick = async () => {
     return setNote('blockNote', `Check this address: ${lines[badIdx]}`, 'err');
   }
 
+  const sites = [...new Set(parsed.map(p => p.host))];
+  const strippedCount = parsed.filter(p => p.hadPath).length;
+  const { blockPhrase } = await chrome.storage.sync.get({ blockPhrase: DEFAULT_BLOCK_PHRASE });
+  const now = Date.now();
+
+  if (shieldMode === 'always') {
+    const block = {
+      id: crypto.randomUUID(),
+      sites,
+      indefinite: true,
+      canStop: true,
+      phrase: cleanPhrase(blockPhrase, DEFAULT_BLOCK_PHRASE),
+      startedAt: now,
+      until: null
+    };
+    const current = await activeBlocks();
+    await chrome.storage.local.set({ sites: $('sites').value, blocks: [...current, block] });
+    resetStart();
+    const msg = strippedCount
+      ? 'Shield ON until turned off (full domain blocked).'
+      : 'Shield ON! Toggle it off with your unlock sentence.';
+    setNote('blockNote', msg, 'ok');
+    renderBlocks();
+    return;
+  }
+
   const hours = Number($('hours').value);
   if (!(hours >= 0.1 && hours <= 24)) {
     return setNote('blockNote', 'Choose between 0.1 and 24 hours.', 'err');
   }
 
-  const sites = [...new Set(parsed.map(p => p.host))];
-  const strippedCount = parsed.filter(p => p.hadPath).length;
   const canStop = $('canStop').checked;
 
   if (!canStop && !$('start').dataset.sure) {
@@ -267,13 +342,12 @@ $('start').onclick = async () => {
     return setNote('blockNote', `No early stop for ${formatHours(hours)}${extra}. Click again to lock!`, 'warn');
   }
 
-  const { phrase } = await chrome.storage.sync.get({ phrase: DEFAULT });
-  const now = Date.now();
   const block = {
     id: crypto.randomUUID(),
     sites,
+    indefinite: false,
     canStop,
-    phrase: cleanPhrase(phrase),
+    phrase: cleanPhrase(blockPhrase, DEFAULT_BLOCK_PHRASE),
     startedAt: now,
     until: now + hours * 3600000
   };
@@ -287,13 +361,21 @@ $('start').onclick = async () => {
   renderBlocks();
 };
 
+let sitesSaveTimer = null;
+
 ['sites', 'hours', 'canStop'].forEach(id => {
   const el = $(id);
   if (!el) return;
   el.addEventListener('input', () => {
     resetStart();
     if (id === 'hours') syncChips();
-    if (id === 'sites') checkSiteWarnings();
+    if (id === 'sites') {
+      checkSiteWarnings();
+      clearTimeout(sitesSaveTimer);
+      sitesSaveTimer = setTimeout(() => {
+        chrome.storage.local.set({ sites: el.value });
+      }, 350);
+    }
   });
 });
 
@@ -319,6 +401,7 @@ async function setupQuickBlock() {
       const already = existing.some(l => parseSiteLine(l)?.host === parsed.host);
       if (!already) {
         $('sites').value = [...existing, parsed.host].join('\n');
+        chrome.storage.local.set({ sites: $('sites').value });
       }
       resetStart();
       setNote('blockNote', `Added ${parsed.host}. Pick duration and start!`, 'ok');
@@ -334,13 +417,19 @@ chrome.storage.onChanged.addListener((c, area) => {
     renderBlocks();
     setupQuickBlock();
   }
+  if (c.shieldMode) {
+    shieldMode = c.shieldMode.newValue === 'always' ? 'always' : 'timed';
+    syncShieldModeUI();
+  }
   if (c.stats) updateStats(c.stats.newValue);
 });
 
-chrome.storage.local.get({ sites: '', stats: DEFAULT_STATS }).then(x => {
+chrome.storage.local.get({ sites: '', shieldMode: 'timed', stats: DEFAULT_STATS }).then(x => {
   if ($('sites')) $('sites').value = x.sites;
+  shieldMode = x.shieldMode === 'always' ? 'always' : 'timed';
   updateStats(x.stats);
   syncChips();
+  syncShieldModeUI();
   renderBlocks();
   setupQuickBlock();
 });

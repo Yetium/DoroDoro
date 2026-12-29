@@ -1,4 +1,5 @@
 const DEFAULT = 'I am choosing to stop watching and lose my focus';
+const DEFAULT_BLOCK_PHRASE = 'I am choosing to stop focusing and visit a blocked site';
 
 const LOCK_DEFAULTS = {
   playPause: true,
@@ -45,7 +46,8 @@ const POMO_DEFAULTS = {
   roundsBeforeLong: 4,
   autoStartBreak: false,
   autoStartFocus: false,
-  notify: true
+  notify: true,
+  linkShields: false
 };
 
 const POMO_STATE_DEFAULT = {
@@ -183,7 +185,7 @@ function formatDuration(sec, opts = {}) {
 }
 
 const norm = s => String(s || '').trim().replace(/\s+/g, ' ').toLowerCase();
-const cleanPhrase = s => String(s || '').trim().replace(/\s+/g, ' ') || DEFAULT;
+const cleanPhrase = (s, fallback = DEFAULT) => String(s || '').trim().replace(/\s+/g, ' ') || fallback;
 
 function pomoDurationMs(mode, cfg) {
   const c = { ...POMO_DEFAULTS, ...(cfg || {}) };
@@ -298,10 +300,15 @@ function contrastIsLight(hex) {
   return (r * 0.299 + g * 0.587 + b * 0.114) > 155;
 }
 
+function isBlockActive(b, now = Date.now()) {
+  if (!b || !Array.isArray(b.sites) || !b.sites.length) return false;
+  return b.indefinite === true || b.until > now;
+}
+
 async function activeBlocks() {
   const { blocks = [] } = await chrome.storage.local.get('blocks');
   const now = Date.now();
-  return Array.isArray(blocks) ? blocks.filter(b => b && b.until > now && Array.isArray(b.sites) && b.sites.length) : [];
+  return Array.isArray(blocks) ? blocks.filter(b => isBlockActive(b, now)) : [];
 }
 
 function isBlocked(url, blocks) {
@@ -310,6 +317,31 @@ function isBlocked(url, blocks) {
   if (!/^https?:$/.test(u.protocol)) return false;
   const host = u.hostname.toLowerCase();
   return blocks.some(b => Array.isArray(b.sites) && b.sites.some(d => host === d || host.endsWith('.' + d)));
+}
+
+function parseSitesList(raw) {
+  return [...new Set(
+    String(raw || '')
+      .split('\n')
+      .map(parseSiteLine)
+      .filter(Boolean)
+      .map(p => p.host)
+  )];
+}
+
+function isPomoBlocking(features, pomoCfg, pomoState, now = Date.now()) {
+  const f = { ...FEATURES_DEFAULT, ...(features || {}) };
+  const c = { ...POMO_DEFAULTS, ...(pomoCfg || {}) };
+  return !!(f.pomodoro && c.linkShields && pomoState?.running && pomoState.mode === 'focus' && pomoState.endsAt > now);
+}
+
+function isHostInList(url, domains) {
+  if (!Array.isArray(domains) || !domains.length) return false;
+  let u;
+  try { u = new URL(url); } catch { return false; }
+  if (!/^https?:$/.test(u.protocol)) return false;
+  const host = u.hostname.toLowerCase();
+  return domains.some(d => host === d || host.endsWith('.' + d));
 }
 
 function media(mode, fn) {
