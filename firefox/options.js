@@ -332,6 +332,41 @@ function renderQualityList() {
   }));
 }
 
+// --- PLAYLIST PROGRESS BAR ---
+let playlistState = { ...PLAYLIST_DEFAULTS };
+
+function syncPlaylistStyleCards(style) {
+  playlistState.barStyle = style;
+  document.querySelectorAll('.pl-style-card[data-pl-style]').forEach(card => {
+    card.classList.toggle('active', card.dataset.plStyle === style);
+  });
+}
+
+function loadPlaylistUI(cfg) {
+  playlistState = { ...PLAYLIST_DEFAULTS, ...(cfg || {}) };
+  syncPlaylistStyleCards(playlistState.barStyle || 'segmented');
+  $('plTheme').value = playlistState.theme || 'auto';
+  $('plShowOnWatch').checked = playlistState.showOnWatch !== false;
+  $('plShowOnPage').checked = playlistState.showOnPage !== false;
+  $('plUseSpeed').checked = playlistState.useSpeed !== false;
+  $('plShowAvg').checked = !!playlistState.showAvg;
+  $('plShowWatchedBars').checked = playlistState.showWatchedBars !== false;
+  $('plShowSpeedMatrix').checked = playlistState.showSpeedMatrix !== false;
+}
+
+document.querySelectorAll('.pl-style-card[data-pl-style]').forEach(card => {
+  card.onclick = () => {
+    syncPlaylistStyleCards(card.dataset.plStyle);
+    markDirty();
+  };
+});
+
+$('resetPlaylist').onclick = () => {
+  loadPlaylistUI(PLAYLIST_DEFAULTS);
+  markDirty();
+  setGlobalStatus('Playlist defaults restored. Click Save All Settings to apply.', 'warn');
+};
+
 // Mark dirty on remaining setting controls
 const dirtyIds = [
   'pomoFocusMin', 'pomoShortMin', 'pomoLongMin', 'pomoRounds',
@@ -339,6 +374,8 @@ const dirtyIds = [
   'tabsShowBadge', 'tabsBadgeSource',
   'persistReload',
   'wheelShift', 'speedRemember', 'speedAllSites',
+  'plTheme', 'plShowOnWatch', 'plShowOnPage', 'plUseSpeed',
+  'plShowAvg', 'plShowWatchedBars', 'plShowSpeedMatrix',
   'redirect', 'title', 'message', 'fit', 'color', 'sound', 'loop', 'timer'
 ];
 dirtyIds.forEach(id => {
@@ -412,6 +449,17 @@ async function saveAllSettings() {
     badgeSource: $('tabsBadgeSource').value
   };
 
+  const playlist = {
+    showOnWatch: $('plShowOnWatch').checked,
+    showOnPage: $('plShowOnPage').checked,
+    useSpeed: $('plUseSpeed').checked,
+    showAvg: $('plShowAvg').checked,
+    showWatchedBars: $('plShowWatchedBars').checked,
+    showSpeedMatrix: $('plShowSpeedMatrix').checked,
+    barStyle: playlistState.barStyle || 'segmented',
+    theme: $('plTheme').value || 'auto'
+  };
+
   try {
     const file = $('file').files[0];
     if (file) {
@@ -427,8 +475,10 @@ async function saveAllSettings() {
       pos: $('pos').value,
       persistReload: $('persistReload').checked,
       speed,
-      quality: currentQuality
+      quality: currentQuality,
+      playlist
     });
+    playlistState = playlist;
     speedState = speed;
     $('phrase').value = phrase;
     syncPhraseCount();
@@ -468,7 +518,8 @@ window.addEventListener('keydown', e => {
       pos: 'bottom-middle',
       persistReload: true,
       speed: SPEED_DEFAULTS,
-      quality: QUALITY_DEFAULT
+      quality: QUALITY_DEFAULT,
+      playlist: PLAYLIST_DEFAULTS
     })
   ]);
 
@@ -505,6 +556,8 @@ window.addEventListener('keydown', e => {
 
   currentQuality = syncData.quality || QUALITY_DEFAULT;
   renderQualityList();
+
+  loadPlaylistUI(syncData.playlist);
 
   await refreshMediaCard();
 })();

@@ -1,0 +1,358 @@
+/* DoroDoro — YouTube Playlist Duration Bar (Minimal)
+ * Monochrome adaptive styling matching DoroDoro's v4.2 YouTube aesthetic.
+ */
+
+.dd-pl-root {
+  --dd-bg: rgba(16, 16, 16, 0.88);
+  --dd-surface: rgba(255, 255, 255, 0.06);
+  --dd-surface-hi: rgba(255, 255, 255, 0.12);
+  --dd-border: rgba(255, 255, 255, 0.14);
+  --dd-border-strong: rgba(255, 255, 255, 0.28);
+  --dd-text: #f5f5f5;
+  --dd-muted: rgba(255, 255, 255, 0.6);
+  --dd-track: rgba(255, 255, 255, 0.14);
+  --dd-fill: #f5f5f5;
+  --dd-current: rgba(255, 255, 255, 0.34);
+  --dd-notch: #121212;
+  --dd-pill-bg: rgba(255, 255, 255, 0.1);
+  --dd-pill-text: #f5f5f5;
+  --dd-pill-active-bg: #f5f5f5;
+  --dd-pill-active-text: #0f0f0f;
+
+  box-sizing: border-box;
+  font-family: VLChakra, system-ui, -apple-system, sans-serif;
+  color: var(--dd-text);
+  background: var(--dd-bg);
+  border: 1px solid var(--dd-border);
+  border-radius: 8px;
+  padding: 8px 10px;
+  line-height: 1.2;
+  -webkit-font-smoothing: antialiased;
+  position: relative;
+  z-index: 1;
+}
+
+.dd-pl-root *,
+.dd-pl-root *::before,
+.dd-pl-root *::after {
+  box-sizing: border-box;
+}
+
+.dd-pl-root[hidden] {
+  display: none !important;
+}
+
+/* Light theme adaptation */
+.dd-pl-root[data-theme="light"] {
+  --dd-bg: rgba(247, 247, 247, 0.94);
+  --dd-surface: rgba(0, 0, 0, 0.045);
+  --dd-surface-hi: rgba(0, 0, 0, 0.09);
+  --dd-border: rgba(0, 0, 0, 0.12);
+  --dd-border-strong: rgba(0, 0, 0, 0.25);
+  --dd-text: #111111;
+  --dd-muted: rgba(0, 0, 0, 0.56);
+  --dd-track: rgba(0, 0, 0, 0.12);
+  --dd-fill: #111111;
+  --dd-current: rgba(0, 0, 0, 0.28);
+  --dd-notch: #f7f7f7;
+  --dd-pill-bg: rgba(0, 0, 0, 0.07);
+  --dd-pill-text: #111111;
+  --dd-pill-active-bg: #111111;
+  --dd-pill-active-text: #f7f7f7;
+}
+
+/* Placement contexts */
+.dd-pl-root.dd-pl-watch {
+  margin: 0 12px 8px;
+}
+
+.dd-pl-root.dd-pl-page {
+  width: 100%;
+  align-self: stretch;
+  flex-shrink: 0;
+  margin: 12px 0 4px;
+  padding: 10px 12px;
+  max-width: 100%;
+  background: rgba(12, 12, 14, 0.52);
+  border-color: rgba(255, 255, 255, 0.16);
+  backdrop-filter: blur(8px);
+}
+
+.dd-pl-root.dd-pl-page[data-theme="light"] {
+  background: rgba(255, 255, 255, 0.72);
+  border-color: rgba(0, 0, 0, 0.12);
+}
+
+.dd-pl-root.dd-pl-page-classic {
+  margin: 12px 0 6px;
+}
+
+.dd-pl-root.dd-pl-page-fallback {
+  margin: 0 0 12px;
+}
+
+/* Top header row */
+.dd-pl-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.dd-pl-left {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.dd-pl-count {
+  font: 600 11.5px/1 VLMono, monospace;
+  color: var(--dd-muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.dd-pl-partial {
+  font: 600 9.5px/1 VLChakra, system-ui, sans-serif;
+  letter-spacing: 0.03em;
+  color: var(--dd-muted);
+  border: 1px dashed var(--dd-border-strong);
+  border-radius: 3px;
+  padding: 2px 5px;
+  white-space: nowrap;
+}
+
+.dd-pl-right {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-shrink: 0;
+}
+
+.dd-pl-pct {
+  font: 700 12px/1 VLMono, monospace;
+  color: var(--dd-text);
+  font-variant-numeric: tabular-nums;
+}
+
+.dd-pl-total {
+  font: 600 11.5px/1 VLMono, monospace;
+  color: var(--dd-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.dd-pl-expand {
+  all: unset;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 4px;
+  border: 1px solid var(--dd-border);
+  background: var(--dd-surface);
+  color: var(--dd-muted);
+  cursor: pointer;
+  transition: background 0.14s ease, color 0.14s ease, border-color 0.14s ease;
+}
+
+.dd-pl-expand:hover {
+  background: var(--dd-surface-hi);
+  color: var(--dd-text);
+  border-color: var(--dd-border-strong);
+}
+
+.dd-pl-expand:focus-visible {
+  outline: 2px solid var(--dd-text);
+  outline-offset: 1px;
+}
+
+.dd-pl-expand svg {
+  width: 10px;
+  height: 10px;
+  transition: transform 0.16s ease;
+}
+
+.dd-pl-root.is-expanded .dd-pl-expand svg {
+  transform: rotate(180deg);
+}
+
+/* Progress track */
+.dd-pl-track {
+  position: relative;
+  width: 100%;
+  height: 7px;
+  background: var(--dd-track);
+  border-radius: 2px;
+  overflow: hidden;
+  border: 1px solid var(--dd-border);
+}
+
+.dd-pl-cur {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 0;
+  background: var(--dd-current);
+  pointer-events: none;
+  transition: width 0.25s ease, left 0.25s ease;
+}
+
+.dd-pl-fill {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 0;
+  background: var(--dd-fill);
+  pointer-events: none;
+  transition: width 0.25s ease;
+}
+
+/* Segmented notch overlay */
+.dd-pl-root[data-bar="segmented"] .dd-pl-track::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(
+    90deg,
+    transparent 0 11px,
+    var(--dd-notch) 11px 13px
+  );
+  pointer-events: none;
+  opacity: 0.78;
+}
+
+.dd-pl-root[data-bar="solid"] .dd-pl-track {
+  border-radius: 99px;
+}
+
+.dd-pl-root[data-bar="minimal"] .dd-pl-track {
+  height: 3px;
+  border: 0;
+  border-radius: 99px;
+}
+
+/* Bottom metrics row */
+.dd-pl-stats {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 5px 10px;
+  margin-top: 6px;
+}
+
+.dd-pl-stat-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px 10px;
+  min-width: 0;
+}
+
+.dd-pl-stat {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+  white-space: nowrap;
+}
+
+.dd-pl-k {
+  font: 600 9.5px/1 VLChakra, system-ui, sans-serif;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--dd-muted);
+}
+
+.dd-pl-v {
+  font: 600 11px/1 VLMono, monospace;
+  color: var(--dd-text);
+  font-variant-numeric: tabular-nums;
+}
+
+.dd-pl-speed-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px 6px;
+  border-radius: 4px;
+  border: 1px solid var(--dd-border-strong);
+  background: var(--dd-pill-bg);
+  color: var(--dd-pill-text);
+  font: 600 10px/1.2 VLMono, monospace;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.dd-pl-speed-pill strong {
+  font-weight: 700;
+}
+
+/* Slim speed comparison strip (no ETA) */
+.dd-pl-matrix {
+  margin-top: 7px;
+  padding-top: 7px;
+  border-top: 1px dashed var(--dd-border);
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(56px, 1fr));
+  gap: 5px;
+}
+
+.dd-pl-watch .dd-pl-matrix {
+  display: none;
+}
+
+.dd-pl-watch.is-expanded .dd-pl-matrix {
+  display: grid;
+}
+
+.dd-pl-pace {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 4px 5px;
+  border-radius: 5px;
+  background: var(--dd-surface);
+  border: 1px solid var(--dd-border);
+  font-variant-numeric: tabular-nums;
+}
+
+.dd-pl-pace.is-active {
+  background: var(--dd-pill-active-bg);
+  color: var(--dd-pill-active-text);
+  border-color: var(--dd-pill-active-bg);
+}
+
+.dd-pl-pace-rate {
+  font: 700 9.5px/1 VLMono, monospace;
+  opacity: 0.72;
+}
+
+.dd-pl-pace.is-active .dd-pl-pace-rate {
+  opacity: 0.85;
+}
+
+.dd-pl-pace-time {
+  font: 700 10.5px/1.1 VLMono, monospace;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dd-pl-fill,
+  .dd-pl-cur,
+  .dd-pl-expand svg {
+    transition: none !important;
+  }
+}
+
+@media (max-width: 420px) {
+  .dd-pl-root.dd-pl-watch {
+    margin: 0 8px 6px;
+    padding: 7px 9px;
+  }
+}

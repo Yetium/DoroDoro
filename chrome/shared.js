@@ -6,7 +6,8 @@ const FEATURES_DEFAULT = {
   tabs: true,
   lock: true,
   speed: true,
-  quality: true
+  quality: true,
+  playlist: true
 };
 
 const SCREEN = {
@@ -122,6 +123,54 @@ const QUALITY_LEVELS = [
 ];
 
 const QUALITY_DEFAULT = 'auto';
+
+const PLAYLIST_DEFAULTS = {
+  showOnWatch: true,
+  showOnPage: true,
+  useSpeed: true,
+  showAvg: false,
+  showWatchedBars: true,
+  showSpeedMatrix: true,
+  barStyle: 'segmented', // 'segmented' | 'solid' | 'minimal'
+  theme: 'auto'          // 'auto' | 'dark' | 'light'
+};
+
+function parseDurationText(raw) {
+  const txt = String(raw || '').trim();
+  if (!txt || !/^\d{1,3}(?::\d{1,2}){1,2}$/.test(txt)) return null;
+  const parts = txt.split(':').map(Number);
+  if (parts.some(n => !Number.isFinite(n) || n < 0)) return null;
+  if (parts.length === 2) {
+    const [m, s] = parts;
+    if (s >= 60) return null;
+    return m * 60 + s;
+  }
+  const [h, m, s] = parts;
+  if (m >= 60 || s >= 60) return null;
+  return h * 3600 + m * 60 + s;
+}
+
+function formatDuration(sec, opts = {}) {
+  const total = Math.max(0, Math.round(Number(sec) || 0));
+  if (opts.compact) {
+    const h = Math.floor(total / 3600);
+    const m = Math.floor((total % 3600) / 60);
+    const s = total % 60;
+    if (h > 0) return `${h}h ${m}m`;
+    if (m > 0) return s > 0 && total < 600 ? `${m}m ${s}s` : `${m}m`;
+    return `${s}s`;
+  }
+  const h = Math.floor(total / 3600);
+  const m = Math.floor((total % 3600) / 60);
+  const s = total % 60;
+  if (h > 0) {
+    return `${h}h ${String(m).padStart(2, '0')}m`;
+  }
+  if (m > 0) {
+    return `${m}m ${String(s).padStart(2, '0')}s`;
+  }
+  return `${s}s`;
+}
 
 const norm = s => String(s || '').trim().replace(/\s+/g, ' ').toLowerCase();
 const cleanPhrase = s => String(s || '').trim().replace(/\s+/g, ' ') || DEFAULT;

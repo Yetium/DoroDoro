@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "DoroDoro",
   "version": "4.2",
-  "description": "Focus shields, Pomodoro timer, tab counter & groups, YouTube video lock, playback speed, and default quality.",
+  "description": "Focus shields, Pomodoro timer, tab counter & groups, YouTube video lock, playback speed, default quality, and playlist duration bar.",
   "permissions": [
     "storage",
     "unlimitedStorage",
@@ -39,11 +39,13 @@
       ],
       "js": [
         "shared.js",
-        "content.js"
+        "content.js",
+        "playlist-bar.js"
       ],
       "css": [
         "content.css",
-        "speed-ui.css"
+        "speed-ui.css",
+        "playlist-bar.css"
       ],
       "run_at": "document_start"
     },

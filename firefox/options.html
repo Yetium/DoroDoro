@@ -163,6 +163,7 @@
     <button type="button" class="tab-btn" data-tab="lock" role="tab" aria-selected="false">YouTube Lock</button>
     <button type="button" class="tab-btn" data-tab="speed" role="tab" aria-selected="false">Speed</button>
     <button type="button" class="tab-btn" data-tab="quality" role="tab" aria-selected="false">Quality</button>
+    <button type="button" class="tab-btn" data-tab="playlist" role="tab" aria-selected="false">Playlist</button>
   </nav>
 
   <!-- TAB 1: SHIELDS -->
@@ -530,6 +531,85 @@
       <p class="section-desc">Automatically selects your preferred quality on every YouTube video (falls back to the closest lower resolution if unavailable).</p>
       <div class="quality-shell">
         <div id="qualityList" class="quality-list" role="radiogroup" aria-label="Default YouTube video quality"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 7: PLAYLIST PROGRESS -->
+  <section data-panel="playlist" hidden>
+    <div class="section-head">
+      <h2 class="section-title">
+        <svg class="px-icon" viewBox="0 0 16 16" aria-hidden="true">
+          <rect x="1" y="2" width="14" height="2" fill="#e8e6f2"/>
+          <rect x="1" y="6" width="10" height="2" fill="#7bd89f"/>
+          <rect x="12" y="6" width="3" height="2" fill="#f7d06b"/>
+          <rect x="1" y="10" width="14" height="4" fill="#14121d"/>
+          <rect x="2" y="11" width="7" height="2" fill="#f2f0fa"/>
+          <rect x="9" y="11" width="2" height="2" fill="#6b6196"/>
+        </svg>
+        Playlist Duration Bar
+      </h2>
+      <div class="head-right">
+        <span class="badge badge-open">For YouTube</span>
+        <label class="feature-toggle">
+          <input id="featPlaylist" type="checkbox" data-feature="playlist">
+          <span class="ft-state">ON</span>
+        </label>
+      </div>
+    </div>
+
+    <div data-body-for="playlist">
+      <p class="section-desc">Minimal progress bar showing total runtime, watched time, remaining time, and speed-adjusted duration across YouTube playlists, Watch Later, and Liked Videos.</p>
+
+      <div style="margin-top:4px">
+        <span class="lbl">Progress Bar Style</span>
+        <div class="display-grid" role="group" aria-label="Playlist bar style" style="grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));">
+          <button type="button" class="display-card pl-style-card" data-pl-style="segmented">
+            <div class="display-preview pl-prev">
+              <div class="pl-prev-bar segmented"><span class="pl-prev-fill"></span><span class="pl-prev-cur"></span></div>
+            </div>
+            <span class="display-card-title">Segmented</span>
+            <span class="display-card-sub">DoroDoro notched progress track.</span>
+          </button>
+          <button type="button" class="display-card pl-style-card" data-pl-style="solid">
+            <div class="display-preview pl-prev">
+              <div class="pl-prev-bar solid"><span class="pl-prev-fill"></span><span class="pl-prev-cur"></span></div>
+            </div>
+            <span class="display-card-title">Solid Pill</span>
+            <span class="display-card-sub">Smooth rounded bar with active span.</span>
+          </button>
+          <button type="button" class="display-card pl-style-card" data-pl-style="minimal">
+            <div class="display-preview pl-prev">
+              <div class="pl-prev-bar minimal"><span class="pl-prev-fill"></span><span class="pl-prev-cur"></span></div>
+            </div>
+            <span class="display-card-title">Minimal Hairline</span>
+            <span class="display-card-sub">Ultra-slim bar for quiet viewing.</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="two-col" style="margin-top:14px">
+        <label style="margin-top:0">
+          <span class="lbl">Card Theme</span>
+          <select id="plTheme">
+            <option value="auto">Auto (match YouTube dark/light)</option>
+            <option value="dark">Always Dark</option>
+            <option value="light">Always Light</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="check-row" style="flex-direction:column; gap:2px; margin-top:10px;">
+        <label class="check"><input id="plShowOnWatch" type="checkbox"><span>Show live progress bar in the Watch page playlist panel</span></label>
+        <label class="check"><input id="plShowOnPage" type="checkbox"><span>Show duration &amp; pace card on playlist overview pages</span></label>
+        <label class="check"><input id="plUseSpeed" type="checkbox"><span>Adjust remaining time using your current playback speed</span></label>
+        <label class="check"><input id="plShowAvg" type="checkbox"><span>Show average video duration</span></label>
+        <label class="check"><input id="plShowWatchedBars" type="checkbox"><span>Count YouTube's thumbnail resume bars on playlist pages</span></label>
+        <label class="check"><input id="plShowSpeedMatrix" type="checkbox"><span>Show 1× / 1.25× / 1.5× / 2× speed matrix on playlist pages</span></label>
+      </div>
+
+      <div class="btn-row">
+        <button id="resetPlaylist" type="button" class="btn-secondary btn-sm">Reset Playlist Defaults</button>
       </div>
     </div>
   </section>

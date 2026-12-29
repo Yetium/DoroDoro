@@ -20,7 +20,7 @@ function selectPopTab(target) {
 }
 
 function applyPopFeatureVisibility() {
-  const showYt = popFeatures.speed || popFeatures.quality;
+  const showYt = popFeatures.speed || popFeatures.quality || popFeatures.playlist !== false;
   const visibleMap = {
     pomodoro: popFeatures.pomodoro,
     shields: popFeatures.shields,
@@ -30,6 +30,8 @@ function applyPopFeatureVisibility() {
 
   $('popSpeedSection').hidden = !popFeatures.speed;
   $('popQualitySection').hidden = !popFeatures.quality;
+  $('popPlaylistSection').hidden = !showYt;
+  syncPopPlaylistToggle();
 
   let firstVisible = null;
   document.querySelectorAll('[data-pop-tab]').forEach(b => {
@@ -282,6 +284,26 @@ function renderPopQuality() {
     return btn;
   }));
 }
+
+// --- YOUTUBE PLAYLIST BAR QUICK TOGGLE ---
+function syncPopPlaylistToggle() {
+  const on = popFeatures.playlist !== false;
+  const input = $('popPlaylistToggle');
+  const label = $('popPlaylistState');
+  if (input) input.checked = on;
+  if (label) {
+    label.textContent = on ? 'ON' : 'OFF';
+    label.style.color = on ? 'var(--mint)' : 'var(--pink)';
+  }
+}
+
+$('popPlaylistToggle').addEventListener('change', async () => {
+  const on = $('popPlaylistToggle').checked;
+  popFeatures = { ...popFeatures, playlist: on };
+  syncPopPlaylistToggle();
+  await chrome.storage.sync.set({ features: popFeatures });
+  setNote('popYtNote', on ? 'Playlist bar enabled' : 'Playlist bar hidden', on ? 'ok' : 'warn');
+});
 
 // --- INITIAL LOAD ---
 Promise.all([

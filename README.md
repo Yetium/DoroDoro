@@ -9,6 +9,7 @@ A simple focus companion for **Chrome** and **Firefox** that helps you stay on t
 - **Pomodoro Timer** — Run focus sessions and breaks with reminders and a countdown on your toolbar.
 - **Playback Speed Control** — Adjust speed smoothly with custom hotkeys or `Shift + Scroll`, and remember your preferred speed across videos.
 - **Default Video Quality** — Automatically play YouTube videos at your preferred resolution (up to 4K/8K).
+- **Playlist Duration Bar** — See total runtime, watched progress, remaining time, and speed-adjusted duration across YouTube playlists, Watch Later, and Liked Videos.
 - **Tab Counter & Groups** — See your open tab count on the toolbar, view ungrouped tabs and tab groups at a glance, and click any group to jump straight to it.
 - **Pick What You Need** — Turn any feature on or off in settings.
 
