@@ -1,0 +1,657 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>DoroDoro — Settings</title>
+<link rel="stylesheet" href="ui.css">
+<style>
+.hero {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 18px;
+}
+.hero-left {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.hero-left img {
+  width: 56px;
+  height: 56px;
+}
+.hero h1 {
+  font-size: 30px;
+  font-weight: 700;
+  color: var(--mint);
+  text-shadow: 0 3px 0 var(--ink);
+  line-height: 1.0;
+}
+.hero-sub {
+  font-size: 13px;
+  color: var(--muted);
+  margin-top: 4px;
+}
+.tab-off-dot {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  background: var(--pink);
+  margin-left: 5px;
+  vertical-align: middle;
+}
+.color-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 4px;
+}
+.swatch {
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 2px solid var(--ink);
+  box-shadow: 0 0 0 2px var(--border);
+  cursor: pointer;
+}
+.swatch:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 0 0 2px var(--gold);
+}
+.media-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  background: var(--bg);
+  border: 2px solid var(--border);
+  padding: 8px 10px;
+  margin-top: 8px;
+}
+.media-info {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  font-size: 12px;
+  color: var(--muted);
+}
+.media-info strong {
+  display: block;
+  color: var(--text);
+  font-size: 13px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 380px;
+}
+.media-thumb {
+  width: 44px;
+  height: 44px;
+  object-fit: cover;
+  border: 2px solid var(--border);
+  background: #0b0a10;
+  flex-shrink: 0;
+}
+.two-col {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 12px;
+}
+.three-col {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+  gap: 12px;
+}
+.four-col {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 12px;
+}
+.phrase-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 6px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.check-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 22px;
+  margin-top: 6px;
+}
+.beta-tag {
+  margin-left: 6px;
+}
+.quality-shell {
+  max-width: 360px;
+  margin: 4px auto 0;
+}
+.head-right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+</style>
+</head>
+<body>
+<main class="has-save-bar">
+  <header class="hero">
+    <div class="hero-left">
+      <img class="slime" src="icon.png" alt="DoroDoro slime mascot">
+      <div>
+        <h1>DoroDoro</h1>
+        <p class="hero-sub">your productivity companion</p>
+      </div>
+    </div>
+    <div class="stats-bar" aria-label="Focus stats">
+      <span class="stat-pill">ACTIVE <span id="statActive" class="stat-val">0</span></span>
+      <span class="stat-pill">POMOS <span id="statPomos" class="stat-val">0</span></span>
+      <span class="stat-pill">FOCUSED <span id="statFocus" class="stat-val">0m</span></span>
+    </div>
+  </header>
+
+  <nav class="tabs" role="tablist" aria-label="Settings sections">
+    <button type="button" class="tab-btn active" data-tab="shields" role="tab" aria-selected="true">Shields</button>
+    <button type="button" class="tab-btn" data-tab="screen" role="tab" aria-selected="false">Block Screen</button>
+    <button type="button" class="tab-btn" data-tab="pomodoro" role="tab" aria-selected="false">Pomodoro</button>
+    <button type="button" class="tab-btn" data-tab="tabs" role="tab" aria-selected="false">Tabs</button>
+    <button type="button" class="tab-btn" data-tab="lock" role="tab" aria-selected="false">YouTube Lock</button>
+    <button type="button" class="tab-btn" data-tab="speed" role="tab" aria-selected="false">Speed</button>
+    <button type="button" class="tab-btn" data-tab="quality" role="tab" aria-selected="false">Quality</button>
+  </nav>
+
+  <!-- TAB 1: SHIELDS -->
+  <section data-panel="shields">
+    <div class="section-head">
+      <h2 class="section-title">
+        <svg class="px-icon" viewBox="0 0 16 16" aria-hidden="true">
+          <rect x="3" y="1" width="10" height="2" fill="#f28ca8"/>
+          <rect x="2" y="3" width="12" height="6" fill="#f28ca8"/>
+          <rect x="3" y="9" width="10" height="3" fill="#b3526e"/>
+          <rect x="5" y="12" width="6" height="2" fill="#b3526e"/>
+          <rect x="7" y="14" width="2" height="1" fill="#b3526e"/>
+          <rect x="4" y="3" width="2" height="5" fill="#ffbfd0"/>
+        </svg>
+        Block Websites
+      </h2>
+      <div class="head-right">
+        <span id="activeCount" class="badge badge-gold">NONE</span>
+        <label class="feature-toggle" title="Enable or disable Shields tab in popup">
+          <input id="featShields" type="checkbox" data-feature="shields">
+          <span class="ft-state">ON</span>
+        </label>
+      </div>
+    </div>
+
+    <div data-body-for="shields">
+      <label style="margin-top:0">
+        <span class="lbl">Websites, one per line</span>
+        <textarea id="sites" rows="4" placeholder="instagram.com&#10;reddit.com"></textarea>
+      </label>
+
+      <div class="duration-row">
+        <div class="chips" role="group" aria-label="Duration presets">
+          <button type="button" class="chip" data-hours="0.25">15m</button>
+          <button type="button" class="chip" data-hours="0.5">30m</button>
+          <button type="button" class="chip" data-hours="1">1h</button>
+          <button type="button" class="chip" data-hours="2">2h</button>
+          <button type="button" class="chip" data-hours="4">4h</button>
+        </div>
+        <label style="margin:0; display:flex; align-items:center; gap:6px;">
+          <span class="lbl" style="margin:0">Hours</span>
+          <input id="hours" type="number" min="0.1" max="24" step="0.1" value="1">
+        </label>
+      </div>
+
+      <label class="check">
+        <input id="canStop" type="checkbox">
+        <span>Let me stop early by typing my unlock sentence</span>
+      </label>
+
+      <div class="btn-row">
+        <button id="start" type="button">Start Shield</button>
+      </div>
+      <p id="blockNote" class="note" role="status"></p>
+
+      <div class="active-wrap">
+        <div id="active"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 2: POMODORO -->
+  <section data-panel="pomodoro" hidden>
+    <div class="section-head">
+      <h2 class="section-title">
+        <svg class="px-icon" viewBox="0 0 16 16" aria-hidden="true">
+          <rect x="6" y="1" width="4" height="2" fill="#7bd89f"/>
+          <rect x="4" y="3" width="8" height="2" fill="#f28ca8"/>
+          <rect x="2" y="5" width="12" height="7" fill="#f28ca8"/>
+          <rect x="4" y="12" width="8" height="2" fill="#b3526e"/>
+          <rect x="4" y="6" width="2" height="3" fill="#ffbfd0"/>
+        </svg>
+        Pomodoro Timer
+      </h2>
+      <label class="feature-toggle">
+        <input id="featPomodoro" type="checkbox" data-feature="pomodoro">
+        <span class="ft-state">ON</span>
+      </label>
+    </div>
+
+    <div data-body-for="pomodoro">
+      <p class="section-desc">Focus sprints with automatic break transitions, notifications, and live toolbar countdown.</p>
+
+      <div class="four-col">
+        <label style="margin-top:0">
+          <span class="lbl">Focus (min)</span>
+          <input id="pomoFocusMin" type="number" min="1" max="120" step="1" value="25" style="width:100%">
+        </label>
+        <label style="margin-top:0">
+          <span class="lbl">Short break</span>
+          <input id="pomoShortMin" type="number" min="1" max="60" step="1" value="5" style="width:100%">
+        </label>
+        <label style="margin-top:0">
+          <span class="lbl">Long break</span>
+          <input id="pomoLongMin" type="number" min="1" max="60" step="1" value="15" style="width:100%">
+        </label>
+        <label style="margin-top:0">
+          <span class="lbl">Rounds</span>
+          <input id="pomoRounds" type="number" min="1" max="12" step="1" value="4" style="width:100%">
+        </label>
+      </div>
+
+      <label class="check">
+        <input id="pomoAutoBreak" type="checkbox">
+        <span>Auto-start breaks when a focus sprint finishes</span>
+      </label>
+      <label class="check">
+        <input id="pomoAutoFocus" type="checkbox">
+        <span>Auto-start next focus sprint when a break ends</span>
+      </label>
+      <label class="check">
+        <input id="pomoNotify" type="checkbox">
+        <span>Show desktop notification when a session completes</span>
+      </label>
+    </div>
+  </section>
+
+  <!-- TAB 3: TABS & GROUPS -->
+  <section data-panel="tabs" hidden>
+    <div class="section-head">
+      <h2 class="section-title">
+        <svg class="px-icon" viewBox="0 0 16 16" aria-hidden="true">
+          <rect x="2" y="2" width="12" height="3" fill="#7cc4fa"/>
+          <rect x="2" y="6" width="12" height="3" fill="#f7d06b"/>
+          <rect x="2" y="10" width="12" height="3" fill="#7bd89f"/>
+        </svg>
+        Tab Count &amp; Groups
+      </h2>
+      <label class="feature-toggle">
+        <input id="featTabs" type="checkbox" data-feature="tabs">
+        <span class="ft-state">ON</span>
+      </label>
+    </div>
+
+    <div data-body-for="tabs">
+      <p class="section-desc">Track total tabs, ungrouped tabs, and Chrome tab groups right inside the popup and toolbar badge.</p>
+
+      <label class="check" style="margin-top:0">
+        <input id="tabsShowBadge" type="checkbox">
+        <span>Show live tab count badge on the DoroDoro toolbar icon</span>
+      </label>
+
+      <label>
+        <span class="lbl">Badge counts tabs from</span>
+        <select id="tabsBadgeSource" style="max-width:260px">
+          <option value="total">All windows (total tabs)</option>
+          <option value="window">Current window only</option>
+        </select>
+      </label>
+      <p class="note">When a Pomodoro timer is running, the badge temporarily shows remaining minutes until it pauses or finishes.</p>
+    </div>
+  </section>
+
+  <!-- TAB 4: YOUTUBE LOCK -->
+  <section data-panel="lock" hidden>
+    <div class="section-head">
+      <h2 class="section-title">
+        <svg class="px-icon" viewBox="0 0 16 16" aria-hidden="true">
+          <rect x="4" y="2" width="2" height="5" fill="#e8e6f2"/>
+          <rect x="5" y="1" width="6" height="2" fill="#e8e6f2"/>
+          <rect x="10" y="2" width="2" height="5" fill="#e8e6f2"/>
+          <rect x="2" y="7" width="12" height="8" fill="#7bd89f"/>
+          <rect x="7" y="10" width="2" height="2" fill="#14121d"/>
+          <rect x="7.5" y="12" width="1" height="2" fill="#14121d"/>
+        </svg>
+        YouTube Video Lock
+      </h2>
+      <div class="head-right">
+        <label class="feature-toggle">
+          <input id="featLock" type="checkbox" data-feature="lock">
+          <span class="ft-state">ON</span>
+        </label>
+      </div>
+    </div>
+
+    <div data-body-for="lock">
+      <div style="margin-top:4px">
+        <span class="lbl">Lock button position on player</span>
+        <select id="pos" hidden>
+          <option value="top-left">Top left</option>
+          <option value="top-middle">Top middle</option>
+          <option value="top-right">Top right</option>
+          <option value="bottom-left">Bottom left</option>
+          <option value="bottom-middle">Bottom middle</option>
+          <option value="bottom-right">Bottom right</option>
+        </select>
+        <div class="pos-screen" data-pos-group="pos" role="group" aria-label="Lock button position">
+          <button type="button" class="pos-dot" data-pos="top-left">Top Left</button>
+          <button type="button" class="pos-dot" data-pos="top-middle">Top Center</button>
+          <button type="button" class="pos-dot" data-pos="top-right">Top Right</button>
+          <button type="button" class="pos-dot" data-pos="bottom-left">Bottom Left</button>
+          <button type="button" class="pos-dot" data-pos="bottom-middle">Bottom Center</button>
+          <button type="button" class="pos-dot" data-pos="bottom-right">Bottom Right</button>
+        </div>
+      </div>
+
+      <label>
+        <span class="lbl">Unlock word or sentence</span>
+        <input id="phrase" type="text" maxlength="200">
+      </label>
+      <div class="phrase-meta">
+        <span id="phraseCount" class="mono">0 / 200</span>
+        <button id="resetPhrase" class="btn-secondary btn-sm" type="button">Reset default</button>
+      </div>
+
+      <label class="check">
+        <input id="persistReload" type="checkbox">
+        <span>Keep YouTube locked if I reload the tab</span>
+      </label>
+    </div>
+  </section>
+
+  <!-- TAB 5: PLAYBACK SPEED -->
+  <section data-panel="speed" hidden>
+    <div class="section-head">
+      <h2 class="section-title">
+        <svg class="px-icon" viewBox="0 0 16 16" aria-hidden="true">
+          <rect x="2" y="3" width="2" height="10" fill="#f7d06b"/>
+          <rect x="4" y="4" width="2" height="8" fill="#f7d06b"/>
+          <rect x="6" y="5" width="2" height="6" fill="#f7d06b"/>
+          <rect x="8" y="3" width="2" height="10" fill="#7bd89f"/>
+          <rect x="10" y="4" width="2" height="8" fill="#7bd89f"/>
+          <rect x="12" y="5" width="2" height="6" fill="#7bd89f"/>
+        </svg>
+        Playback Speed Controller
+      </h2>
+      <div class="head-right">
+        <span class="badge badge-mint">0.1× – 16×</span>
+        <label class="feature-toggle">
+          <input id="featSpeed" type="checkbox" data-feature="speed">
+          <span class="ft-state">ON</span>
+        </label>
+      </div>
+    </div>
+
+    <div data-body-for="speed">
+      <p class="section-desc">Fine-tune playback speed with hotkeys, Shift + MouseScroll, and a compact on-player HUD.</p>
+
+      <div class="three-col">
+        <div style="margin-top:0">
+          <span class="lbl">Decrease speed key</span>
+          <div class="keybind-wrap">
+            <button id="decKeyBtn" type="button" class="keybind-btn" data-key-target="decKey">[</button>
+            <button type="button" class="btn-secondary keybind-clear" data-key-clear="decKey" title="Clear keybind" aria-label="Clear decrease speed keybind">&times;</button>
+          </div>
+        </div>
+        <div style="margin-top:0">
+          <span class="lbl">Increase speed key</span>
+          <div class="keybind-wrap">
+            <button id="incKeyBtn" type="button" class="keybind-btn" data-key-target="incKey">]</button>
+            <button type="button" class="btn-secondary keybind-clear" data-key-clear="incKey" title="Clear keybind" aria-label="Clear increase speed keybind">&times;</button>
+          </div>
+        </div>
+        <div style="margin-top:0">
+          <span class="lbl">Reset speed (1×) key</span>
+          <div class="keybind-wrap">
+            <button id="resetKeyBtn" type="button" class="keybind-btn" data-key-target="resetKey">\</button>
+            <button type="button" class="btn-secondary keybind-clear" data-key-clear="resetKey" title="Clear keybind" aria-label="Clear reset speed keybind">&times;</button>
+          </div>
+        </div>
+      </div>
+      <p class="note" style="margin-top:6px">Click a key box and press any key to bind it. Press <strong>Esc</strong> to cancel, or <strong>&times;</strong> to unbind.</p>
+
+      <div class="duration-row" style="margin-top:14px">
+        <label style="margin:0; display:flex; align-items:center; gap:8px;">
+          <span class="lbl" style="margin:0">Speed step</span>
+          <input id="speedStep" type="number" min="0.01" max="1" step="0.01" value="0.05">
+        </label>
+        <div class="chips" role="group" aria-label="Speed step presets">
+          <button type="button" class="chip" data-step="0.05">0.05</button>
+          <button type="button" class="chip" data-step="0.1">0.10</button>
+          <button type="button" class="chip" data-step="0.25">0.25</button>
+          <button type="button" class="chip" data-step="0.5">0.50</button>
+        </div>
+      </div>
+
+      <label class="check">
+        <input id="wheelShift" type="checkbox">
+        <span>Enable <strong>Shift + MouseScroll</strong> to control playback speed</span>
+      </label>
+      <label class="check">
+        <input id="speedRemember" type="checkbox">
+        <span>Remember playback speed for all videos</span>
+      </label>
+      <label class="check">
+        <input id="speedAllSites" type="checkbox">
+        <span>Enable on all videos (not just YouTube) <span class="badge badge-strict beta-tag">BETA</span></span>
+      </label>
+
+      <div style="margin-top:16px">
+        <span class="lbl">Display Option</span>
+        <div class="display-grid" role="group" aria-label="Playback panel display option">
+          <button type="button" class="display-card" data-display="always">
+            <div class="display-preview"><span class="dp-pill">« 1× »</span></div>
+            <span class="display-card-title">Always Display</span>
+            <span class="display-card-sub">Keep panel visible on the player.</span>
+          </button>
+          <button type="button" class="display-card" data-display="hover">
+            <div class="display-preview"><span class="dp-pill dim">« 1× »</span></div>
+            <span class="display-card-title">Show on Hover</span>
+            <span class="display-card-sub">Reveal panel when hovering video.</span>
+          </button>
+          <button type="button" class="display-card" data-display="simple">
+            <div class="display-preview"><span class="dp-pill">1×</span></div>
+            <span class="display-card-title">Simple Pill</span>
+            <span class="display-card-sub">Compact speed badge, no buttons.</span>
+          </button>
+          <button type="button" class="display-card" data-display="never">
+            <div class="display-preview"><span class="dp-none">Hidden</span></div>
+            <span class="display-card-title">Never Display</span>
+            <span class="display-card-sub">Hotkeys &amp; Shift+Scroll only.</span>
+          </button>
+        </div>
+      </div>
+
+      <div style="margin-top:16px">
+        <span class="lbl">Display Position</span>
+        <select id="speedPos" hidden>
+          <option value="top-left">Top left</option>
+          <option value="top-middle">Top center</option>
+          <option value="top-right">Top right</option>
+          <option value="bottom-left">Bottom left</option>
+          <option value="bottom-middle">Bottom center</option>
+          <option value="bottom-right">Bottom right</option>
+        </select>
+        <div class="pos-screen" data-pos-group="speedPos" role="group" aria-label="Playback panel position">
+          <button type="button" class="pos-dot" data-pos="top-left">Top Left</button>
+          <button type="button" class="pos-dot" data-pos="top-middle">Top Center</button>
+          <button type="button" class="pos-dot" data-pos="top-right">Top Right</button>
+          <button type="button" class="pos-dot" data-pos="bottom-left">Bottom Left</button>
+          <button type="button" class="pos-dot" data-pos="bottom-middle">Bottom Center</button>
+          <button type="button" class="pos-dot" data-pos="bottom-right">Bottom Right</button>
+        </div>
+      </div>
+
+      <div class="btn-row">
+        <button id="resetSpeed" type="button" class="btn-secondary btn-sm">Reset Speed Defaults</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 6: DEFAULT VIDEO QUALITY -->
+  <section data-panel="quality" hidden>
+    <div class="section-head">
+      <h2 class="section-title">
+        <svg class="px-icon" viewBox="0 0 16 16" aria-hidden="true">
+          <rect x="1" y="2" width="14" height="10" fill="#7cc4fa"/>
+          <rect x="2" y="3" width="12" height="8" fill="#14121d"/>
+          <rect x="4" y="5" width="3" height="4" fill="#f28ca8"/>
+          <rect x="8" y="5" width="4" height="4" fill="#f7d06b"/>
+          <rect x="5" y="12" width="6" height="2" fill="#7cc4fa"/>
+        </svg>
+        Default Video Quality
+      </h2>
+      <div class="head-right">
+        <span class="badge badge-open">For YouTube</span>
+        <label class="feature-toggle">
+          <input id="featQuality" type="checkbox" data-feature="quality">
+          <span class="ft-state">ON</span>
+        </label>
+      </div>
+    </div>
+
+    <div data-body-for="quality">
+      <p class="section-desc">Automatically selects your preferred quality on every YouTube video (falls back to the closest lower resolution if unavailable).</p>
+      <div class="quality-shell">
+        <div id="qualityList" class="quality-list" role="radiogroup" aria-label="Default YouTube video quality"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 2: BLOCK SCREEN -->
+  <section data-panel="screen" hidden>
+    <div class="section-head">
+      <h2 class="section-title">
+        <svg class="px-icon" viewBox="0 0 16 16" aria-hidden="true">
+          <rect x="1" y="2" width="14" height="10" fill="#7cc4fa"/>
+          <rect x="2" y="3" width="12" height="8" fill="#14121d"/>
+          <rect x="5" y="12" width="6" height="2" fill="#7cc4fa"/>
+          <rect x="3" y="14" width="10" height="1" fill="#3f7bb8"/>
+          <rect x="4" y="5" width="3" height="3" fill="#7bd89f"/>
+          <rect x="9" y="5" width="3" height="3" fill="#f7d06b"/>
+        </svg>
+        Blocked Screen
+      </h2>
+      <span id="screenStateBadge" class="badge badge-mint">LINKED TO SHIELDS</span>
+    </div>
+
+    <div id="screenDisabledBanner" class="disabled-banner" hidden>
+      Shields are currently turned off — enable <strong>Shields</strong> to activate the block screen.
+    </div>
+
+    <div data-body-for="screen">
+    <label style="margin-top:0">
+      <span class="lbl">When I open a blocked site</span>
+      <select id="action">
+        <option value="screen">Show my custom screen</option>
+        <option value="close">Close the tab</option>
+        <option value="redirect">Send me to another page</option>
+      </select>
+    </label>
+
+    <div id="redirectGroup" hidden>
+      <label>
+        <span class="lbl">Page to send me to</span>
+        <input id="redirect" type="text" placeholder="https://leetcode.com">
+      </label>
+    </div>
+
+    <div id="screenGroup">
+      <div class="two-col">
+        <label>
+          <span class="lbl">Heading</span>
+          <input id="title" type="text" maxlength="60">
+        </label>
+        <label>
+          <span class="lbl">Media size</span>
+          <select id="fit">
+            <option value="contain">Show all of it</option>
+            <option value="cover">Fill the frame</option>
+          </select>
+        </label>
+      </div>
+
+      <label>
+        <span class="lbl">Message</span>
+        <input id="message" type="text" maxlength="160">
+      </label>
+
+      <label>
+        <span class="lbl">Custom image, GIF or MP4 (optional)</span>
+        <input id="file" type="file" accept="image/*,video/mp4">
+      </label>
+
+      <div id="mediaCard" class="media-card">
+        <div class="media-info">
+          <img id="mediaThumb" class="media-thumb" alt="" hidden>
+          <div>
+            <strong id="mediaName">Using pixel slime mascot</strong>
+            <span id="mediaMeta">Upload an image, GIF, or MP4 to replace it.</span>
+          </div>
+        </div>
+        <button id="remove" class="btn-secondary btn-sm" type="button" disabled>Remove</button>
+      </div>
+
+      <label>
+        <span class="lbl">Background colour</span>
+        <div class="color-row">
+          <input id="color" type="color" aria-label="Custom background colour">
+          <button type="button" class="swatch" data-color="#14121d" style="background:#14121d" title="Midnight"></button>
+          <button type="button" class="swatch" data-color="#18261e" style="background:#18261e" title="Slime Forest"></button>
+          <button type="button" class="swatch" data-color="#261824" style="background:#261824" title="Plum"></button>
+          <button type="button" class="swatch" data-color="#162133" style="background:#162133" title="Deep Sky"></button>
+          <button type="button" class="swatch" data-color="#efe8d8" style="background:#efe8d8" title="Parchment"></button>
+        </div>
+      </label>
+
+      <div class="check-row">
+        <label class="check"><input id="sound" type="checkbox"><span>Play video sound</span></label>
+        <label class="check"><input id="loop" type="checkbox"><span>Loop video</span></label>
+        <label class="check"><input id="timer" type="checkbox"><span>Show time left</span></label>
+      </div>
+    </div>
+
+    <div class="btn-row">
+      <button id="preview" class="btn-secondary" type="button">Preview Screen</button>
+    </div>
+    </div>
+  </section>
+</main>
+
+<!-- STICKY GLOBAL SAVE BAR -->
+<div class="save-bar" role="region" aria-label="Save all settings">
+  <div class="save-bar-inner">
+    <div id="globalStatus" class="save-bar-status" role="status">
+      <span id="dirtyBadge" class="badge badge-gold" hidden>UNSAVED</span>
+      <span id="globalNote">Changes apply across all tabs when you save.</span>
+    </div>
+    <div style="display:flex; gap:8px; align-items:center;">
+      <button id="saveAll" type="button">Save All Settings</button>
+    </div>
+  </div>
+</div>
+
+<script src="shared.js"></script>
+<script src="blocks.js"></script>
+<script src="options.js"></script>
+</body>
+</html>

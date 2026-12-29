@@ -1,0 +1,155 @@
+/* Shared floating playback speed HUD for YouTube & optional all-sites video */
+.vl-speed {
+  position: absolute;
+  z-index: 69;
+  display: inline-flex;
+  align-items: center;
+  gap: 0;
+  font-family: VLChakra, system-ui, sans-serif;
+  background: rgba(20, 18, 29, 0.88);
+  color: #f2f0fa;
+  border: 2px solid #4a4368;
+  box-shadow: 0 0 0 1px #0b0a10, 0 4px 10px rgba(0, 0, 0, 0.4);
+  user-select: none;
+  line-height: 1;
+  transition: opacity 0.16s ease;
+}
+
+.vl-speed.vl-speed-fixed {
+  position: fixed;
+  z-index: 2147483640;
+}
+
+.vl-speed[data-pos^="top"] { top: 14px; }
+.vl-speed[data-pos^="bottom"] { bottom: 68px; }
+.vl-speed[data-pos$="left"] { left: 16px; }
+.vl-speed[data-pos$="right"] { right: 16px; }
+.vl-speed[data-pos$="middle"] { left: 50%; transform: translateX(-50%); }
+
+/* Keep YouTube top bar clear of title on top-left/middle */
+#movie_player .vl-speed[data-pos^="top"],
+#player .vl-speed[data-pos^="top"] {
+  top: 14px;
+}
+
+/* Offset horizontally if speed pill shares the exact same spot as lock button */
+.vl-speed.vl-speed-shift-right {
+  margin-left: 58px;
+}
+.vl-speed.vl-speed-shift-left {
+  margin-right: 58px;
+}
+.vl-speed.vl-speed-shift-top {
+  margin-top: 56px;
+}
+
+.vl-speed-btn {
+  all: unset;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  font: 700 13px/1 VLChakra, system-ui, sans-serif;
+  color: #c8c2e0;
+  cursor: pointer;
+  transition: background 0.1s, color 0.1s;
+}
+
+.vl-speed-btn:hover {
+  background: #2a253d;
+  color: #7bd89f;
+}
+
+.vl-speed-btn:active {
+  background: #14121d;
+}
+
+.vl-speed-val {
+  all: unset;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 48px;
+  height: 28px;
+  padding: 0 7px;
+  font: 700 12px/1 VLMono, monospace;
+  color: #f7d06b;
+  cursor: pointer;
+  border-left: 1px solid rgba(74, 67, 104, 0.7);
+  border-right: 1px solid rgba(74, 67, 104, 0.7);
+  font-variant-numeric: tabular-nums;
+}
+
+.vl-speed-val:hover {
+  background: #2a253d;
+  color: #7bd89f;
+}
+
+/* Simple mode: no buttons, compact pill */
+.vl-speed.mode-simple .vl-speed-btn {
+  display: none;
+}
+.vl-speed.mode-simple .vl-speed-val {
+  border: 0;
+  min-width: 42px;
+  height: 24px;
+  padding: 0 8px;
+  font-size: 11px;
+}
+
+/* Never mode: hidden unless briefly toasted */
+.vl-speed.mode-never {
+  opacity: 0;
+  pointer-events: none;
+}
+.vl-speed.mode-never.vl-speed-flash {
+  opacity: 1;
+}
+
+/* Hover mode: show when hovering player or focused */
+.vl-speed.mode-hover {
+  opacity: 0;
+  pointer-events: none;
+}
+#movie_player:hover .vl-speed.mode-hover,
+#player:hover .vl-speed.mode-hover,
+.vl-speed-host:hover .vl-speed.mode-hover,
+.vl-speed.mode-hover:hover,
+.vl-speed.mode-hover:focus-within,
+.vl-speed.mode-hover.vl-speed-flash {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* Hide while YouTube ad plays or video locked */
+.vl-ad .vl-speed,
+.vl-locked .vl-speed {
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+
+/* Brief toast indicator for speed/quality feedback */
+.vl-toast {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 68;
+  padding: 8px 14px;
+  font: 700 15px/1 VLMono, monospace;
+  background: rgba(20, 18, 29, 0.9);
+  color: #f7d06b;
+  border: 2px solid #7bd89f;
+  box-shadow: 0 0 0 2px #0b0a10, 0 6px 18px rgba(0, 0, 0, 0.45);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.14s ease;
+}
+.vl-toast.vl-toast-fixed {
+  position: fixed;
+  z-index: 2147483641;
+}
+.vl-toast.show {
+  opacity: 1;
+}
