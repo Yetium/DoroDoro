@@ -4,9 +4,8 @@
   let speedModuleOn = true;
   let activeVideo = null;
   let hud = null;
-  let toast = null;
   let flashTimer = null;
-  let toastTimer = null;
+  let saveSpeedTimer = null;
   let bound = false;
 
   const fonts = [
@@ -25,23 +24,11 @@
     }
   }
 
-  function showToast(text) {
-    if (!toast) {
-      toast = document.createElement('div');
-      toast.className = 'vl-toast vl-toast-fixed';
-      document.documentElement.append(toast);
-    }
-    toast.textContent = text;
-    toast.classList.add('show');
-    clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => toast?.classList.remove('show'), 750);
-  }
-
   function flashHud() {
     if (!hud) return;
     hud.classList.add('vl-speed-flash');
     clearTimeout(flashTimer);
-    flashTimer = setTimeout(() => hud?.classList.remove('vl-speed-flash'), 1100);
+    flashTimer = setTimeout(() => hud?.classList.remove('vl-speed-flash'), 900);
   }
 
   function pickVideo() {
@@ -57,12 +44,14 @@
     v.playbackRate = s;
     if (cfg.remember) {
       cfg.savedSpeed = s;
-      chrome.storage.sync.set({ speed: { ...cfg, savedSpeed: s } });
+      clearTimeout(saveSpeedTimer);
+      saveSpeedTimer = setTimeout(() => {
+        chrome.storage.sync.set({ speed: { ...cfg, savedSpeed: s } });
+      }, 250);
     }
     updateHud(s);
     if (!silent) {
       flashHud();
-      showToast(formatSpeed(s));
     }
   }
 
@@ -178,7 +167,6 @@
 
   function unbind() {
     if (hud) { hud.remove(); hud = null; }
-    if (toast) { toast.remove(); toast = null; }
   }
 
   chrome.storage.sync.get({ speed: SPEED_DEFAULTS, features: FEATURES_DEFAULT }).then(x => {

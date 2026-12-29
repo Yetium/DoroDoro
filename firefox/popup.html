@@ -1,0 +1,314 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>DoroDoro</title>
+<link rel="stylesheet" href="ui.css">
+<style>
+body {
+  width: 392px;
+  padding: 14px;
+}
+.pop-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.brand img {
+  width: 34px;
+  height: 34px;
+}
+.brand h1 {
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--mint);
+  text-shadow: 0 2px 0 var(--ink);
+  line-height: 1.0;
+}
+.brand-sub {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--muted);
+  margin-top: 2px;
+}
+#gear {
+  padding: 6px 9px;
+  margin: 0;
+}
+.pop-tabs {
+  margin-bottom: 12px;
+  gap: 6px;
+}
+.pop-tabs .tab-btn {
+  flex: 1;
+  padding: 7px 6px;
+  font-size: 12px;
+}
+.pop-panel {
+  padding: 14px;
+  margin-bottom: 0;
+}
+.quick-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  background: var(--bg);
+  border: 2px solid var(--border);
+  padding: 7px 9px;
+  margin-bottom: 10px;
+}
+.quick-info {
+  min-width: 0;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  color: var(--muted);
+}
+.quick-info strong {
+  display: block;
+  color: var(--sky);
+  font-size: 12.5px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#start {
+  width: 100%;
+  margin-top: 12px;
+}
+.note {
+  margin-top: 8px;
+  font-size: 12px;
+}
+.active-wrap {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 2px dashed rgba(170, 163, 199, 0.22);
+}
+.yt-block {
+  padding-bottom: 12px;
+  margin-bottom: 12px;
+  border-bottom: 2px dashed rgba(170, 163, 199, 0.22);
+}
+.yt-block:last-child {
+  padding-bottom: 0;
+  margin-bottom: 0;
+  border-bottom: 0;
+}
+.speed-quick-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 6px;
+}
+.speed-readout {
+  flex: 1;
+  text-align: center;
+  font: 700 15px var(--font-mono);
+  color: var(--gold);
+  background: var(--bg);
+  border: 2px solid var(--border);
+  padding: 6px 8px;
+}
+.shortcut-mini {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  font-size: 11.5px;
+  color: var(--muted);
+  margin-top: 6px;
+}
+.pop-foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 11px;
+  color: var(--muted);
+  margin-top: 10px;
+  padding: 0 2px;
+}
+</style>
+</head>
+<body>
+<header class="pop-head">
+  <div class="brand">
+    <img class="slime" src="icon.png" alt="DoroDoro slime mascot">
+    <div>
+      <h1>DoroDoro</h1>
+      <div class="brand-sub">your productivity companion</div>
+    </div>
+  </div>
+  <button id="gear" class="btn-secondary btn-sm" type="button" title="All Settings" aria-label="Settings">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <circle cx="12" cy="12" r="3"/>
+      <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 0 1 0 4h-.09c-.66 0-1.25.4-1.51 1z"/>
+    </svg>
+  </button>
+</header>
+
+<nav class="tabs pop-tabs" role="tablist">
+  <button type="button" class="tab-btn active" data-pop-tab="pomodoro" role="tab" aria-selected="true">Pomodoro</button>
+  <button type="button" class="tab-btn" data-pop-tab="shields" role="tab" aria-selected="false">Shields</button>
+  <button type="button" class="tab-btn" data-pop-tab="tabs" role="tab" aria-selected="false">Tabs</button>
+  <button type="button" class="tab-btn" data-pop-tab="youtube" role="tab" aria-selected="false">YouTube</button>
+</nav>
+
+<!-- POMODORO TAB -->
+<div id="tab-pomodoro" class="panel pop-panel pomo-card">
+  <div class="pomo-modes" role="group" aria-label="Pomodoro mode">
+    <button type="button" class="chip active" data-pomo-mode="focus">Focus</button>
+    <button type="button" class="chip" data-pomo-mode="short">Short Break</button>
+    <button type="button" class="chip" data-pomo-mode="long">Long Break</button>
+  </div>
+
+  <span id="pomoBadge" class="badge badge-mint">FOCUS</span>
+  <div id="pomoClock" class="pomo-clock">25:00</div>
+
+  <div id="pomoBar" class="px-bar">
+    <div id="pomoBarFill" class="px-bar-fill" style="width:100%"></div>
+  </div>
+
+  <div id="pomoRounds" class="pomo-rounds" aria-label="Rounds progress"></div>
+
+  <div class="pomo-controls">
+    <button id="pomoToggle" type="button">Start</button>
+    <button id="pomoReset" type="button" class="btn-secondary">Reset</button>
+    <button id="pomoSkip" type="button" class="btn-sky">Skip</button>
+  </div>
+  <p class="note" style="margin-top:10px">Completed pomodoros: <strong id="statPomos">0</strong></p>
+</div>
+
+<!-- SHIELDS TAB -->
+<div id="tab-shields" class="panel pop-panel" hidden>
+  <div id="quickBlock" class="quick-bar" hidden>
+    <div class="quick-info">
+      CURRENT TAB
+      <strong id="quickHost"></strong>
+    </div>
+    <button id="quickAdd" class="btn-sky btn-sm" type="button">+ Add</button>
+  </div>
+
+  <label style="margin-top:0">
+    <span class="lbl">Websites to block (one per line)</span>
+    <textarea id="sites" rows="3" placeholder="instagram.com&#10;reddit.com"></textarea>
+  </label>
+
+  <div class="duration-row">
+    <div class="chips" role="group" aria-label="Duration presets">
+      <button type="button" class="chip" data-hours="0.25">15m</button>
+      <button type="button" class="chip" data-hours="0.5">30m</button>
+      <button type="button" class="chip" data-hours="1">1h</button>
+      <button type="button" class="chip" data-hours="2">2h</button>
+      <button type="button" class="chip" data-hours="4">4h</button>
+    </div>
+    <label style="margin:0; display:flex; align-items:center; gap:5px;">
+      <input id="hours" type="number" min="0.1" max="24" step="0.1" value="1" aria-label="Hours">
+      <span style="font-size:12px; font-weight:700">h</span>
+    </label>
+  </div>
+
+  <label class="check">
+    <input id="canStop" type="checkbox">
+    <span>Allow early stop by typing unlock sentence</span>
+  </label>
+
+  <button id="start" type="button">Start Shield</button>
+  <p id="blockNote" class="note" role="status"></p>
+
+  <div class="active-wrap">
+    <div class="active-heading">
+      <span>Active Shields</span>
+      <span id="activeCount">NONE</span>
+    </div>
+    <div id="active"></div>
+  </div>
+</div>
+
+<!-- TABS & GROUPS TAB -->
+<div id="tab-tabs" class="panel pop-panel" hidden>
+  <div class="tab-stats">
+    <div class="tab-stat-row">
+      <span>Total tab count:</span>
+      <span id="tcTotal" class="tab-num">0</span>
+    </div>
+    <div class="tab-stat-row">
+      <span>Tab count on this window:</span>
+      <span id="tcWindow" class="tab-num">0</span>
+    </div>
+    <div class="tab-stat-row">
+      <span>Ungrouped tabs count:</span>
+      <span id="tcUngrouped" class="tab-num">0</span>
+    </div>
+    <div class="tab-stat-row">
+      <span>Tab group count:</span>
+      <span id="tcGroups" class="tab-num">0</span>
+    </div>
+  </div>
+
+  <div class="tab-divider" aria-hidden="true"></div>
+
+  <div class="group-header">
+    <span>Tab group</span>
+    <span>Count</span>
+  </div>
+  <div id="groupList" class="group-list"></div>
+</div>
+
+<!-- YOUTUBE TOOLS TAB -->
+<div id="tab-youtube" class="panel pop-panel" hidden>
+  <div id="popSpeedSection" class="yt-block">
+    <div class="lbl">Playback Speed</div>
+    <div class="speed-quick-row">
+      <button id="popSpeedDec" type="button" class="btn-secondary btn-sm" title="Decrease">−</button>
+      <div id="popSpeedVal" class="speed-readout">1×</div>
+      <button id="popSpeedInc" type="button" class="btn-secondary btn-sm" title="Increase">+</button>
+      <button id="popSpeedReset" type="button" class="btn-sky btn-sm" title="Reset to 1×">1×</button>
+    </div>
+    <div class="chips" style="margin-top:8px">
+      <button type="button" class="chip" data-pop-speed="1">1×</button>
+      <button type="button" class="chip" data-pop-speed="1.25">1.25×</button>
+      <button type="button" class="chip" data-pop-speed="1.5">1.5×</button>
+      <button type="button" class="chip" data-pop-speed="1.75">1.75×</button>
+      <button type="button" class="chip" data-pop-speed="2">2×</button>
+    </div>
+    <div class="shortcut-mini">
+      <span>Scroll: <kbd>Shift+Wheel</kbd></span>
+    </div>
+  </div>
+
+  <div id="popQualitySection" class="yt-block">
+    <div class="lbl">Default Video Quality</div>
+    <div id="popQualityGrid" class="quality-grid"></div>
+  </div>
+
+  <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+    <span id="popYtNote" class="note" style="margin:0" role="status"></span>
+    <button id="openSpeedSettings" type="button" class="btn-secondary btn-sm">More Settings</button>
+  </div>
+</div>
+
+<div id="tab-none" class="panel pop-panel empty-state" hidden>
+  All popup modules are turned off.
+  <div style="margin-top:10px">
+    <button id="openSettingsFromEmpty" type="button" class="btn-sm">Open Settings</button>
+  </div>
+</div>
+
+<footer class="pop-foot" style="justify-content:flex-end;">
+  <span>Focused: <strong id="statFocus">0m</strong></span>
+</footer>
+
+<script src="shared.js"></script>
+<script src="blocks.js"></script>
+<script src="popup.js"></script>
+</body>
+</html>

@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Shielded — DoroDoro</title>
+<link rel="stylesheet" href="ui.css">
+<style>
+body {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  text-align: center;
+}
+.guard-wrap {
+  width: min(92vw, 960px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+}
+#media {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+#media > img.custom-media,
+#media > video.custom-media {
+  max-width: 100%;
+  max-height: 52vh;
+  width: auto;
+  height: auto;
+  box-shadow: var(--px-frame);
+  background: rgba(11, 10, 16, 0.45);
+}
+#media > .custom-media.fit-cover {
+  width: min(92vw, 880px);
+  height: 48vh;
+  object-fit: cover;
+}
+#media > .custom-media.fit-contain {
+  object-fit: contain;
+}
+.slime-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+.slime-stage img {
+  width: 112px;
+  height: 112px;
+}
+.slime-shadow {
+  width: 82px;
+  height: 12px;
+  background: rgba(11, 10, 16, 0.55);
+  animation: slime-shadow 1.2s steps(2, end) infinite;
+}
+.dialog {
+  width: min(560px, 100%);
+  padding: 22px 24px;
+  margin-bottom: 0;
+}
+.dialog.light-theme {
+  background: #f4f1ea;
+  color: #1c1926;
+  --border: #9a90b0;
+  --ink: #2b2538;
+}
+.dialog.light-theme #message {
+  color: #4f4763;
+}
+#title {
+  font-size: clamp(28px, 5vw, 40px);
+  color: var(--gold);
+  text-shadow: 0 3px 0 var(--ink);
+  margin: 8px 0 6px;
+}
+.dialog.light-theme #title {
+  color: #347850;
+  text-shadow: 0 2px 0 rgba(0, 0, 0, 0.12);
+}
+#message {
+  font-size: 15px;
+  color: var(--muted);
+  margin-bottom: 14px;
+}
+.timer-big {
+  font-size: clamp(26px, 4.5vw, 34px);
+  font-weight: 700;
+  color: var(--mint);
+  letter-spacing: 0.06em;
+  text-shadow: 0 2px 0 var(--ink);
+  margin-bottom: 10px;
+}
+.dialog.light-theme .timer-big {
+  color: #26593a;
+  text-shadow: none;
+}
+.dialog-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 14px;
+}
+.preview-pill {
+  margin-bottom: 6px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .slime-shadow { animation: none !important; }
+}
+</style>
+</head>
+<body>
+<div class="guard-wrap">
+  <div id="media"></div>
+
+  <div id="card" class="panel dialog">
+    <span id="statusBadge" class="badge badge-strict preview-pill">SITE SHIELDED</span>
+    <h1 id="title"></h1>
+    <p id="message"></p>
+    <div id="left" class="timer-big"></div>
+    <div id="barWrap" class="px-bar strict" hidden>
+      <div id="barFill" class="px-bar-fill" style="width:100%"></div>
+    </div>
+    <div class="dialog-actions">
+      <button id="soundOn" class="btn-sky" type="button" hidden>Turn sound on</button>
+      <button id="go" type="button" hidden>Continue to site</button>
+    </div>
+  </div>
+</div>
+<script src="shared.js"></script>
+<script src="blocked.js"></script>
+</body>
+</html>

@@ -1,4 +1,4 @@
-importScripts('shared.js');
+if (typeof importScripts === 'function') importScripts('shared.js');
 
 const blockedPage = url => chrome.runtime.getURL('blocked.html') + '#' + url;
 const POMO_ALARM = 'doro-pomodoro';

@@ -9,7 +9,7 @@
   let playerObs = null;
   let mountObs = null;
   let flashTimer = null;
-  let toastTimer = null;
+  let saveSpeedTimer = null;
   let lastSpeedVideoId = null;
 
   const $ = s => document.querySelector(s);
@@ -142,21 +142,12 @@
     paint();
   });
 
-  function showToast(text) {
-    const toast = $('#vl-root .vl-toast');
-    if (!toast) return;
-    toast.textContent = text;
-    toast.classList.add('show');
-    clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => toast.classList.remove('show'), 750);
-  }
-
   function flashSpeedHud() {
     const hud = $('#vl-root .vl-speed');
     if (!hud) return;
     hud.classList.add('vl-speed-flash');
     clearTimeout(flashTimer);
-    flashTimer = setTimeout(() => hud.classList.remove('vl-speed-flash'), 1100);
+    flashTimer = setTimeout(() => hud.classList.remove('vl-speed-flash'), 900);
   }
 
   function setSpeed(next, silent = false) {
@@ -170,12 +161,14 @@
     v.playbackRate = s;
     if (speedCfg.remember) {
       speedCfg.savedSpeed = s;
-      chrome.storage.sync.set({ speed: { ...speedCfg, savedSpeed: s } });
+      clearTimeout(saveSpeedTimer);
+      saveSpeedTimer = setTimeout(() => {
+        chrome.storage.sync.set({ speed: { ...speedCfg, savedSpeed: s } });
+      }, 250);
     }
     paintSpeed(s);
     if (!silent) {
       flashSpeedHud();
-      showToast(formatSpeed(s));
     }
   }
 
@@ -281,9 +274,6 @@
 
     speedHud.append(decBtn, valBtn, incBtn);
 
-    const toast = el('div', 'vl-toast');
-    toast.setAttribute('aria-live', 'off');
-
     // Unlock modal
     const box = el('div', 'vl-box');
     const card = el('div', 'vl-card');
@@ -323,7 +313,7 @@
 
     card.append(badge, title, hint, phrase, bar, meta, input, msg, row);
     box.append(card);
-    root.append(shield, speedHud, toast, btn, box);
+    root.append(shield, speedHud, btn, box);
 
     ['click', 'dblclick', 'mousedown', 'mouseup', 'contextmenu'].forEach(t => {
       root.addEventListener(t, e => e.stopPropagation());
