@@ -1,5 +1,15 @@
 const DEFAULT = 'I am choosing to stop watching and lose my focus';
 
+const LOCK_DEFAULTS = {
+  playPause: true,
+  seek: true,
+  speed: true,
+  pip: true,
+  contextMenu: true,
+  navigation: true,
+  reload: true
+};
+
 const FEATURES_DEFAULT = {
   shields: true,
   pomodoro: true,

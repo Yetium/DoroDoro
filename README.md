@@ -4,7 +4,7 @@ A simple focus companion for **Chrome** and **Firefox** that helps you stay on t
 
 ## Features
 
-- **YouTube Video Lock** — Lock a video so you stay focused without pausing, skipping around, or accidentally navigating away.
+- **YouTube Video Lock** — Lock a video so you stay focused, with toggles for exactly what gets locked (play/pause, seeking, speed, PiP, right-click menu, navigation, and reload prompt).
 - **Website Blocker** — Block distracting sites for a set time in strict mode or with an unlock phrase. Customize the block screen with text, an image, GIF, video, redirect, or auto-close.
 - **Pomodoro Timer** — Run focus sessions and breaks with reminders and a countdown on your toolbar.
 - **Playback Speed Control** — Adjust speed smoothly with custom hotkeys or `Shift + Scroll`, and remember your preferred speed across videos.

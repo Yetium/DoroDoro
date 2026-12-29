@@ -17,8 +17,12 @@
   cursor: not-allowed;
 }
 
-.vl-locked .vl-shield {
+.vl-locked.vl-lock-play .vl-shield {
   display: block;
+}
+
+.vl-locked.vl-lock-play:not(.vl-lock-seek) .vl-shield {
+  bottom: 56px;
 }
 
 /* Subtle monochrome black & white lock button */

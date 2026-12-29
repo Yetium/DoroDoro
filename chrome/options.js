@@ -190,6 +190,51 @@ $('remove').onclick = async () => {
 };
 
 // --- YOUTUBE LOCK ---
+const lockOptInputs = () => [...document.querySelectorAll('[data-lock-opt]')];
+
+function readLockOptions() {
+  const opts = { ...LOCK_DEFAULTS };
+  lockOptInputs().forEach(input => { opts[input.dataset.lockOpt] = input.checked; });
+  return opts;
+}
+
+function syncLockOptsCount() {
+  const inputs = lockOptInputs();
+  const checked = inputs.filter(i => i.checked).length;
+  const badge = $('lockOptsCount');
+  if (badge) {
+    badge.textContent = `${checked} / ${inputs.length}`;
+    badge.className = `badge ${checked === 0 ? 'badge-strict' : checked === inputs.length ? 'badge-mint' : 'badge-gold'}`;
+  }
+  const btn = $('lockSelectAll');
+  if (btn) {
+    btn.textContent = checked === inputs.length ? 'Uncheck All' : 'Select All';
+  }
+}
+
+function loadLockOptionsUI(cfg) {
+  const opts = { ...LOCK_DEFAULTS, ...(cfg || {}) };
+  lockOptInputs().forEach(input => {
+    input.checked = opts[input.dataset.lockOpt] !== false;
+  });
+  syncLockOptsCount();
+}
+
+lockOptInputs().forEach(input => {
+  input.addEventListener('change', () => {
+    syncLockOptsCount();
+    markDirty();
+  });
+});
+
+$('lockSelectAll').onclick = () => {
+  const inputs = lockOptInputs();
+  const allOn = inputs.every(i => i.checked);
+  inputs.forEach(i => { i.checked = !allOn; });
+  syncLockOptsCount();
+  markDirty();
+};
+
 function syncPhraseCount() {
   $('phraseCount').textContent = `${$('phrase').value.length} / 200`;
 }
@@ -415,6 +460,14 @@ async function saveAllSettings() {
     return false;
   }
 
+  // Validate YouTube Lock options
+  const lockOptions = readLockOptions();
+  if (!Object.values(lockOptions).some(Boolean)) {
+    activateTab('lock');
+    setGlobalStatus('YouTube Lock: select at least one thing to lock.', 'err');
+    return false;
+  }
+
   // Gather feature toggles
   const features = { ...FEATURES_DEFAULT };
   featureInputs().forEach(input => { features[input.dataset.feature] = input.checked; });
@@ -474,6 +527,7 @@ async function saveAllSettings() {
       phrase,
       pos: $('pos').value,
       persistReload: $('persistReload').checked,
+      lockOptions,
       speed,
       quality: currentQuality,
       playlist
@@ -517,6 +571,7 @@ window.addEventListener('keydown', e => {
       phrase: DEFAULT,
       pos: 'bottom-middle',
       persistReload: true,
+      lockOptions: LOCK_DEFAULTS,
       speed: SPEED_DEFAULTS,
       quality: QUALITY_DEFAULT,
       playlist: PLAYLIST_DEFAULTS
@@ -549,6 +604,7 @@ window.addEventListener('keydown', e => {
   $('phrase').value = syncData.phrase;
   $('pos').value = syncData.pos;
   $('persistReload').checked = syncData.persistReload !== false;
+  loadLockOptionsUI(syncData.lockOptions);
   syncPosGroup('pos');
   syncPhraseCount();
 

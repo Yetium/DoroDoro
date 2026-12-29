@@ -1,7 +1,7 @@
 /* Subtle monochrome black & white playback speed HUD */
 .vl-speed {
   position: absolute;
-  z-index: 69;
+  z-index: 71;
   display: inline-flex;
   align-items: center;
   gap: 0;
@@ -125,9 +125,9 @@
   color: #ffffff;
 }
 
-/* Hide while YouTube ad plays or video locked */
+/* Hide while YouTube ad plays or speed is locked */
 .vl-ad .vl-speed,
-.vl-locked .vl-speed {
+.vl-locked.vl-lock-speed .vl-speed {
   opacity: 0 !important;
   pointer-events: none !important;
 }

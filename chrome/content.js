@@ -4,6 +4,7 @@
   let pos = 'bottom-middle';
   let persistReload = true;
   let features = { ...FEATURES_DEFAULT };
+  let lockOpts = { ...LOCK_DEFAULTS };
   let speedCfg = { ...SPEED_DEFAULTS };
   let qualityPref = QUALITY_DEFAULT;
   let playerObs = null;
@@ -102,12 +103,14 @@
     pos: 'bottom-middle',
     persistReload: true,
     features: FEATURES_DEFAULT,
+    lockOptions: LOCK_DEFAULTS,
     speed: SPEED_DEFAULTS,
     quality: QUALITY_DEFAULT
   }).then(x => {
     pos = x.pos;
     persistReload = x.persistReload !== false;
     features = { ...FEATURES_DEFAULT, ...(x.features || {}) };
+    lockOpts = { ...LOCK_DEFAULTS, ...(x.lockOptions || {}) };
     speedCfg = { ...SPEED_DEFAULTS, ...(x.speed || {}) };
     qualityPref = x.quality || QUALITY_DEFAULT;
     if (!features.lock && lock) release();
@@ -129,9 +132,19 @@
       if (!features.lock && lock) release();
       requestQuality();
     }
+    if (c.lockOptions) {
+      lockOpts = { ...LOCK_DEFAULTS, ...(c.lockOptions.newValue || {}) };
+      if (lock) {
+        applyPiPGuard(!!lockOpts.pip);
+        if (lockOpts.playPause) {
+          const v = video();
+          if (v && !v.ended && !isAd() && v.paused) v.play().catch(() => {});
+        }
+      }
+    }
     if (c.speed) {
       speedCfg = { ...SPEED_DEFAULTS, ...(c.speed.newValue || {}) };
-      if (features.speed && speedCfg.enabled && speedCfg.remember && !lock && video()) {
+      if (features.speed && speedCfg.enabled && speedCfg.remember && !(lock && lockOpts.speed) && video()) {
         applySavedSpeed();
       }
     }
@@ -151,7 +164,7 @@
   }
 
   function setSpeed(next, silent = false) {
-    if (lock) {
+    if (lock && lockOpts.speed) {
       openBox();
       return;
     }
@@ -159,6 +172,7 @@
     if (!v || !videoId() || isAd()) return;
     const s = clampSpeed(next);
     v.playbackRate = s;
+    if (lock) lock.rate = s;
     if (speedCfg.remember) {
       speedCfg.savedSpeed = s;
       clearTimeout(saveSpeedTimer);
@@ -173,7 +187,7 @@
   }
 
   function applySavedSpeed() {
-    if (lock || !features.speed || !speedCfg.enabled || !speedCfg.remember) return;
+    if ((lock && lockOpts.speed) || !features.speed || !speedCfg.enabled || !speedCfg.remember) return;
     const v = video();
     const vid = videoId();
     if (!v || !vid || isAd()) return;
@@ -368,9 +382,9 @@
       url: location.href,
       prevDisablePiP: !!v.disablePictureInPicture
     };
-    applyPiPGuard(true);
+    if (lockOpts.pip) applyPiPGuard(true);
     saveSessionLock();
-    v.play().catch(() => {});
+    if (lockOpts.playPause) v.play().catch(() => {});
     paint();
   }
 
@@ -387,7 +401,7 @@
       url: saved.url || location.href,
       prevDisablePiP: v ? !!v.disablePictureInPicture : false
     };
-    applyPiPGuard(true);
+    if (lockOpts.pip) applyPiPGuard(true);
     paint();
   }
 
@@ -405,6 +419,9 @@
     const vid = videoId();
     root.hidden = !vid;
     root.classList.toggle('vl-locked', !!lock);
+    root.classList.toggle('vl-lock-play', !!lock && !!lockOpts.playPause);
+    root.classList.toggle('vl-lock-seek', !!lock && !!lockOpts.seek);
+    root.classList.toggle('vl-lock-speed', !!lock && !!lockOpts.speed);
     root.classList.toggle('vl-ad', isAd());
     const b = root.querySelector('.vl-toggle');
     b.hidden = !features.lock && !lock;
@@ -449,10 +466,11 @@
   }
 
   // Keyboard handling at document_start so lock & speed run before YouTube
-  const BLOCKED = new Set([
-    ' ', 'k', 'j', 'l', 'i', 'arrowleft', 'arrowright', 'home', 'end', '<', '>', ',', '.',
-    'mediaplaypause', 'mediapause', 'mediastop', 'mediatracknext', 'mediatrackprevious'
-  ]);
+  const PLAY_KEYS = new Set([' ', 'k', 'mediaplaypause', 'mediapause', 'mediastop']);
+  const SEEK_KEYS = new Set(['j', 'l', 'arrowleft', 'arrowright', 'home', 'end', ',', '.']);
+  const SPEED_KEYS = new Set(['<', '>']);
+  const PIP_KEYS = new Set(['i']);
+  const NAV_KEYS = new Set(['mediatracknext', 'mediatrackprevious']);
 
   ['keydown', 'keyup', 'keypress'].forEach(type => {
     window.addEventListener(type, e => {
@@ -467,7 +485,7 @@
         if (isDec || isInc || isReset) {
           e.preventDefault();
           e.stopImmediatePropagation();
-          if (lock) {
+          if (lock && lockOpts.speed) {
             openBox();
             return;
           }
@@ -517,7 +535,12 @@
       }
 
       if (inEditable) return;
-      const skip = BLOCKED.has(key) || /^\d$/.test(key) || (e.shiftKey && (key === 'n' || key === 'p'));
+      const skip =
+        (lockOpts.playPause && PLAY_KEYS.has(key)) ||
+        (lockOpts.seek && (SEEK_KEYS.has(key) || /^\d$/.test(key))) ||
+        (lockOpts.speed && SPEED_KEYS.has(key)) ||
+        (lockOpts.pip && PIP_KEYS.has(key)) ||
+        (lockOpts.navigation && (NAV_KEYS.has(key) || (e.shiftKey && (key === 'n' || key === 'p'))));
       if (skip && !e.ctrlKey && !e.metaKey && !e.altKey) {
         e.preventDefault();
         e.stopImmediatePropagation();
@@ -534,7 +557,7 @@
     if (e.target.closest?.('.vl-box')) return;
     e.preventDefault();
     e.stopImmediatePropagation();
-    if (lock) {
+    if (lock && lockOpts.speed) {
       openBox();
       return;
     }
@@ -543,16 +566,38 @@
     setSpeed((video()?.playbackRate || 1) + dir * step);
   }, { passive: false, capture: true });
 
+  // Targeted control click guards for partial lock combinations
+  ['mousedown', 'pointerdown', 'click'].forEach(type => {
+    document.addEventListener(type, e => {
+      if (!lock || isAd()) return;
+      if (e.target.closest?.('#vl-root')) return;
+      const p = player();
+      if (!p || !p.contains(e.target)) return;
+
+      if (lockOpts.playPause && !lockOpts.seek && e.target.closest?.('.ytp-play-button')) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        if (type === 'click') openBox();
+        return;
+      }
+      if (lockOpts.seek && !lockOpts.playPause && e.target.closest?.('.ytp-progress-bar-container, .ytp-scrubber-container, .ytp-chapter-hover-container')) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        if (type === 'mousedown' || type === 'click') openBox();
+      }
+    }, true);
+  });
+
   // Video guards
   const mine = e => lock && e.target === video() && !isAd() && videoId() === lock.id;
 
   document.addEventListener('pause', e => {
-    if (mine(e) && !e.target.ended) e.target.play().catch(() => {});
+    if (mine(e) && lockOpts.playPause && !e.target.ended) e.target.play().catch(() => {});
   }, true);
 
   document.addEventListener('timeupdate', e => {
     if (!mine(e) || e.target.seeking) return;
-    if (Math.abs(e.target.currentTime - lock.time) < 3) {
+    if (!lockOpts.seek || Math.abs(e.target.currentTime - lock.time) < 3) {
       lock.time = e.target.currentTime;
       saveSessionLock();
     } else {
@@ -561,18 +606,29 @@
   }, true);
 
   document.addEventListener('seeking', e => {
-    if (mine(e) && Math.abs(e.target.currentTime - lock.time) > 1.5) {
+    if (mine(e) && lockOpts.seek && Math.abs(e.target.currentTime - lock.time) > 1.5) {
       e.target.currentTime = lock.time;
+    }
+  }, true);
+
+  document.addEventListener('seeked', e => {
+    if (mine(e) && !lockOpts.seek) {
+      lock.time = e.target.currentTime;
+      saveSessionLock();
     }
   }, true);
 
   document.addEventListener('ratechange', e => {
     if (e.target !== video()) return;
-    if (mine(e) && e.target.playbackRate !== lock.rate) {
+    if (mine(e) && lockOpts.speed && e.target.playbackRate !== lock.rate) {
       e.target.playbackRate = lock.rate;
       return;
     }
-    if (!lock && speedCfg.enabled) {
+    if (mine(e) && !lockOpts.speed) {
+      lock.rate = e.target.playbackRate;
+      saveSessionLock();
+    }
+    if ((!lock || !lockOpts.speed) && speedCfg.enabled) {
       paintSpeed(e.target.playbackRate);
     }
   }, true);
@@ -586,7 +642,7 @@
   }, true);
 
   document.addEventListener('enterpictureinpicture', e => {
-    if (mine(e)) document.exitPictureInPicture?.().catch(() => {});
+    if (mine(e) && lockOpts.pip) document.exitPictureInPicture?.().catch(() => {});
   }, true);
 
   document.addEventListener('ended', e => {
@@ -594,7 +650,7 @@
   }, true);
 
   document.addEventListener('contextmenu', e => {
-    if (!lock) return;
+    if (!lock || !lockOpts.contextMenu) return;
     const p = player();
     if (p && p.contains(e.target) && !e.target.closest?.('#vl-root')) {
       e.preventDefault();
@@ -605,15 +661,16 @@
 
   // Navigation guards
   document.addEventListener('click', e => {
-    const a = e.target.closest?.('a[href]');
-    if (!lock || !a || e.ctrlKey || e.metaKey || a.closest('#vl-root, .ytp-ad-module')) return;
+    if (!lock || !lockOpts.navigation) return;
+    const a = e.target.closest?.('a[href], .ytp-next-button, .ytp-prev-button');
+    if (!a || e.ctrlKey || e.metaKey || a.closest('#vl-root, .ytp-ad-module')) return;
     e.preventDefault();
     e.stopImmediatePropagation();
     openBox();
   }, true);
 
   window.addEventListener('popstate', e => {
-    if (!lock) return;
+    if (!lock || !lockOpts.navigation) return;
     if (location.href !== lock.url) {
       e.stopImmediatePropagation();
       try { history.pushState(null, '', lock.url); } catch {}
@@ -624,8 +681,10 @@
   window.addEventListener('beforeunload', e => {
     if (lock) {
       saveSessionLock();
-      e.preventDefault();
-      e.returnValue = '';
+      if (lockOpts.reload) {
+        e.preventDefault();
+        e.returnValue = '';
+      }
     }
   });
 
